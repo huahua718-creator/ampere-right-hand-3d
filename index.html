@@ -211,6 +211,14 @@
 
         <!-- 右側工具列 -->
         <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <!-- 🎉 大屏同樂（多人競賽）模式開關 -->
+          <button id="btn-toggle-party" onclick="togglePartyMode()" title="開啟或關閉多人同樂即時排名模式"
+            class="px-3 sm:px-3.5 py-2 rounded-2xl border-2 border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 font-black text-xs sm:text-sm transition flex items-center gap-1.5 shadow-xs">
+            <span>🎉</span>
+            <span>大屏同樂</span>
+            <span id="party-online-pill" class="hidden px-1.5 py-0.5 rounded-lg text-[11px] bg-white/90 text-purple-800 font-black">0人</span>
+          </button>
+
           <!-- 快速自訂出題 CTA -->
           <button onclick="openQuestionEditor(null)" title="開啟自訂出題面板 (快捷鍵 E)"
             class="px-3 sm:px-3.5 py-2 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white font-black text-xs sm:text-sm shadow-sm shadow-amber-500/25 transition flex items-center gap-1.5">
@@ -696,6 +704,70 @@
       <!-- =============================================================== -->
       <section id="right-pane" class="lg:col-span-3 flex flex-col gap-4">
 
+        <!-- 🎉 大屏同樂多人競賽即時排行面板（開啟大屏同樂時顯示，並可自動停靠於 2D/紙本右側） -->
+        <div id="party-panel" class="hidden bg-white rounded-3xl border-2 border-purple-300 shadow-md p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🎉</span>
+              <div>
+                <h3 class="font-black text-purple-900 text-sm sm:text-base leading-tight">大屏同樂競賽</h3>
+                <div class="text-[11px] font-bold text-purple-600" id="party-sub-status">等待學生掃碼輸入座號加入</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="party-count-badge" class="px-2.5 py-1 rounded-xl bg-purple-100 text-purple-800 font-black text-xs">👥 0 人</span>
+              <button onclick="openQrModal()" class="px-2.5 py-1 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition">📱 QR</button>
+            </div>
+          </div>
+
+          <!-- 回合控制按鈕列 -->
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-party-start" onclick="startPartyRound()"
+              class="py-2.5 px-3 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black text-xs sm:text-sm shadow-sm transition">
+              🚀 開始本題作答
+            </button>
+            <button id="btn-party-end" onclick="endPartyRoundAndReveal()"
+              class="hidden py-2.5 px-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs sm:text-sm shadow-sm transition">
+              👀 結束並揭曉
+            </button>
+            <button onclick="partyNextAndStart()"
+              class="py-2.5 px-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs sm:text-sm shadow-sm transition">
+              ➡️ 下一題並開始
+            </button>
+          </div>
+
+          <!-- 計時與完成進度條 -->
+          <div class="bg-[#faf8f4] rounded-2xl border border-[#e5e0d5] px-3 py-2 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-xs font-extrabold">
+              <span id="party-phase-label" class="text-slate-600">⏳ 準備中（尚未計時）</span>
+              <span id="party-timer-val" class="font-mono text-sm font-black text-purple-700">00.0s</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div id="party-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-200" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
+              <span id="party-solved-ratio">已完成 0 / 0 人</span>
+              <span>名次計分：100 / 95 / 90…(底60)</span>
+            </div>
+          </div>
+
+          <!-- 排行榜頁籤切換 -->
+          <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl text-xs font-black">
+            <button id="ptab-round" onclick="switchPartyTab('round')" class="py-1.5 rounded-lg bg-white text-purple-800 shadow-xs transition">⏱️ 本題排序</button>
+            <button id="ptab-total" onclick="switchPartyTab('total')" class="py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">🏆 累計總分</button>
+            <button id="ptab-lobby" onclick="switchPartyTab('lobby')" class="py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">👥 連線座號</button>
+          </div>
+
+          <!-- 即時排名清單 -->
+          <div id="party-list-body" class="flex flex-col gap-1.5 max-h-[260px] overflow-y-auto thin-scroll pr-0.5"></div>
+
+          <!-- 結算總成績按鈕 -->
+          <button onclick="openPodiumModal()"
+            class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+            <span>🏆</span> 結算全班總成績與頒獎台
+          </button>
+        </div>
+
         <!-- 即時姿態判定燈號卡（在內建模式與紙本模式共用同一 DOM 節點） -->
         <div id="status-lights-card" class="bg-white rounded-3xl border border-[#e5e0d5] shadow-sm p-4 flex flex-col gap-2.5">
           <div class="flex items-center justify-between gap-2">
@@ -1159,6 +1231,55 @@
       <button onclick="closeImageLightbox()" class="fixed top-4 right-4 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white text-xl font-black">✕</button>
       <img id="lightbox-img" src="" alt="試題放大檢視" class="max-w-[95vw] max-h-[92vh] object-contain rounded-2xl shadow-2xl bg-white p-2" onclick="event.stopPropagation()" />
     </div>
+
+    <!-- =================================================================== -->
+    <!-- 彈窗 5：大屏同樂・總成績結算與頒獎台                                    -->
+    <!-- =================================================================== -->
+    <div id="podium-modal" class="hidden fixed inset-0 z-[85] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5" onclick="closePodiumModal()">
+      <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-pop-in border-2 border-amber-300" onclick="event.stopPropagation()">
+        <div class="px-6 py-4 bg-gradient-to-r from-amber-500 via-orange-500 to-purple-600 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="text-3xl">🏆</span>
+            <div>
+              <h3 class="text-xl sm:text-2xl font-black tracking-tight">大屏同樂・總成績排行榜</h3>
+              <p id="podium-summary-sub" class="text-xs sm:text-sm text-amber-100 font-bold">共進行 0 回合・0 位同學參與</p>
+            </div>
+          </div>
+          <button onclick="closePodiumModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white font-black">✕</button>
+        </div>
+
+        <div class="p-5 overflow-y-auto thin-scroll flex-1 flex flex-col gap-5">
+          <!-- 前三名榮譽頒獎台 -->
+          <div id="podium-top3" class="grid grid-cols-3 gap-3 items-end pt-2"></div>
+
+          <!-- 完整班級總分表 -->
+          <div class="bg-[#faf8f4] rounded-2xl border border-[#e5e0d5] overflow-hidden">
+            <div class="px-4 py-2.5 bg-[#f1ede4] border-b border-[#e5e0d5] grid grid-cols-12 text-xs font-black text-slate-600">
+              <div class="col-span-2">名次</div>
+              <div class="col-span-4">座號 / 代號</div>
+              <div class="col-span-2 text-center">答對題數</div>
+              <div class="col-span-2 text-center">平均耗時</div>
+              <div class="col-span-2 text-right">總成績</div>
+            </div>
+            <div id="podium-full-table" class="divide-y divide-[#ece7dc] max-h-[280px] overflow-y-auto thin-scroll"></div>
+          </div>
+        </div>
+
+        <div class="px-5 py-3.5 bg-[#faf8f4] border-t border-[#e5e0d5] flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportPartyCsv()" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm shadow-xs transition">
+              ⬇️ 匯出成績單 (.csv)
+            </button>
+            <button onclick="resetPartyScores()" class="px-4 py-2.5 rounded-2xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold text-xs sm:text-sm transition">
+              🔄 分數歸零（新開一局）
+            </button>
+          </div>
+          <button onclick="closePodiumModal()" class="px-5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-sm transition">
+            返回課堂
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- ===================================================================== -->
@@ -1214,6 +1335,13 @@
             class="flex-1 bg-white border border-[#dcd6c8] rounded-xl px-3 py-2 font-mono font-black text-lg text-center text-blue-700 uppercase tracking-[0.2em] focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
 
+        <!-- 大屏同樂模式：輸入座號或代號 -->
+        <div id="phone-seat-box" class="bg-purple-50/80 p-3 rounded-2xl border-2 border-purple-200 flex items-center gap-2">
+          <label for="phone-seat-input" class="text-xs font-black text-purple-800 shrink-0">👤 座號/代號</label>
+          <input id="phone-seat-input" type="text" maxlength="12" placeholder="例如 05 或 小明（多人模式必填）"
+            class="flex-1 bg-white border border-purple-200 rounded-xl px-3 py-2 font-black text-base text-center text-purple-900 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+        </div>
+
         <button id="btn-phone-activate" onclick="activatePhoneController()"
           class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:scale-[0.98] text-white font-black text-lg shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2">
           <span>🚀</span> 授權陀螺儀並連線大屏
@@ -1224,7 +1352,7 @@
       <div id="phone-active-panel" class="hidden flex flex-col gap-3.5">
 
         <!-- 手機端功能分頁列 -->
-        <div class="grid grid-cols-2 gap-1.5 bg-[#eae5da] p-1 rounded-2xl border border-[#dcd6c8]">
+        <div id="phone-tabs-bar" class="grid grid-cols-2 gap-1.5 bg-[#eae5da] p-1 rounded-2xl border border-[#dcd6c8]">
           <button id="phone-tab-sensor" onclick="switchPhoneTab('sensor')"
             class="py-2 rounded-xl text-sm font-black bg-white text-slate-900 shadow-xs transition">
             🎮 體感控制
@@ -1233,6 +1361,52 @@
             class="py-2 rounded-xl text-sm font-black text-slate-600 transition">
             📷 教師拍題傳大屏
           </button>
+        </div>
+
+        <!-- 🎉 大屏同樂學生端即時競賽狀態與本地角度判讀 HUD -->
+        <div id="phone-party-hud" class="hidden bg-white rounded-3xl border-2 border-purple-300 shadow-md p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-xl bg-purple-600 text-white font-black text-sm" id="phone-party-seat-tag">👤 --</span>
+              <span id="phone-party-phase-pill" class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800 font-black text-xs">⏳ 等待老師開始</span>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] font-bold text-slate-400">累計總分</div>
+              <div id="phone-party-score-val" class="font-mono text-xl font-black text-amber-600 leading-none">0</div>
+            </div>
+          </div>
+
+          <!-- 本地即時角度判讀與鎖定進度條（作答中顯示） -->
+          <div id="phone-local-judge-box" class="hidden bg-[#faf8f4] rounded-2xl border border-[#e5e0d5] p-3 flex flex-col gap-2">
+            <!-- 👍 本地角度條 -->
+            <div id="phone-local-grip" class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-700">👍 大拇指目標夾角誤差</span>
+              <span id="phone-local-grip-deg" class="font-mono text-lg font-black text-blue-700">--°</span>
+            </div>
+            <!-- 👋 本地三軸狀態燈 -->
+            <div id="phone-local-palm" class="hidden grid grid-cols-3 gap-1.5 text-center text-xs font-black">
+              <div id="pl-I" class="py-1.5 rounded-xl bg-white border border-slate-200 text-orange-700">I --°</div>
+              <div id="pl-B" class="py-1.5 rounded-xl bg-white border border-slate-200 text-blue-700">B --°</div>
+              <div id="pl-F" class="py-1.5 rounded-xl bg-white border border-slate-200 text-emerald-700">F --°</div>
+            </div>
+            <!-- 鎖定維持進度條 -->
+            <div>
+              <div class="flex justify-between text-[11px] font-extrabold text-emerald-700 mb-1">
+                <span id="phone-lock-label">對準方向並保持穩定...</span>
+                <span id="phone-lock-pct" class="font-mono">0%</span>
+              </div>
+              <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                <div id="phone-lock-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-75" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 若剛連上時還沒輸入座號的快速補填列 -->
+          <div id="phone-inline-seat-edit" class="hidden flex items-center gap-2 pt-1 border-t border-purple-100">
+            <input id="phone-seat-quick-input" type="text" maxlength="12" placeholder="輸入你的座號或代號"
+              class="flex-1 bg-[#faf8f4] border border-purple-200 rounded-xl px-3 py-1.5 text-sm font-black text-purple-900" />
+            <button onclick="submitQuickSeatNo()" class="px-3.5 py-1.5 rounded-xl bg-purple-600 text-white font-black text-xs">確定報到</button>
+          </div>
         </div>
 
         <!-- 分頁 A：體感控制 -->
@@ -1334,7 +1508,7 @@
             </div>
           </div>
 
-          <button onclick="sendPhoneNextQuestion()"
+          <button id="btn-phone-next-q" onclick="sendPhoneNextQuestion()"
             class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-black text-base shadow transition">
             大屏切換下一題 →
           </button>
@@ -1373,20 +1547,26 @@
       </div>
     </main>
 
-    <!-- 手機答對全螢幕慶祝彈窗 -->
+    <!-- 手機答對全螢幕慶祝彈窗（單人與大屏同樂共用，同樂模式自動顯示名次與分數！） -->
     <div id="phone-correct-banner" class="hidden fixed inset-0 z-50 bg-emerald-600/95 backdrop-blur flex flex-col items-center justify-center p-6 text-center text-white">
-      <div class="text-7xl mb-4 animate-bounce">🎉</div>
-      <div class="text-4xl font-black tracking-tight mb-2">答對了！</div>
-      <div id="phone-correct-msg" class="text-lg font-bold text-emerald-100 mb-6 max-w-xs leading-relaxed">
+      <div id="phone-correct-emoji" class="text-7xl mb-3 animate-bounce">🎉</div>
+      <div id="phone-correct-title" class="text-4xl font-black tracking-tight mb-2">答對了！</div>
+      <div id="phone-rank-badge" class="hidden px-6 py-2.5 rounded-2xl bg-amber-400 text-slate-900 font-black text-2xl shadow-xl mb-3">
+        🥇 本題第 1 名
+      </div>
+      <div id="phone-score-badge" class="hidden text-xl font-black text-white bg-emerald-800/70 px-5 py-2 rounded-2xl mb-4">
+        +100 分 ｜ 累計總分 100 分
+      </div>
+      <div id="phone-correct-msg" class="text-base sm:text-lg font-bold text-emerald-100 mb-6 max-w-xs leading-relaxed">
         太厲害了，大屏已顯示正解！
       </div>
-      <button onclick="phoneConfirmNext()"
+      <button id="btn-phone-banner-next" onclick="phoneConfirmNext()"
         class="w-full max-w-xs py-4 rounded-2xl bg-white text-emerald-700 font-black text-xl shadow-xl active:scale-95 transition mb-3">
         挑戰下一題 →
       </button>
       <button onclick="hidePhoneCorrectBanner()"
         class="px-6 py-2.5 rounded-xl bg-emerald-700/80 text-emerald-50 font-bold text-sm">
-        留在此題
+        回到控制畫面
       </button>
     </div>
   </div>
@@ -2154,6 +2334,7 @@
     const APP = {
       role: 'screen',            // 'screen' | 'phone'
       section: 'builtin',        // 'builtin' | 'bank2d' | 'paper'
+      partyMode: false,          // 🎉 大屏同樂多人競賽模式
       builtinMode: 'grip',       // 'grip' | 'palm'
       bank2dCat: 'all',          // 'all' | 'grip' | 'force' | 'particle'
       activeHandMode: 'grip',    // 當前實際運作的手勢模式 ('grip' | 'palm')
@@ -3185,6 +3366,7 @@
       const stageCard = document.getElementById('three-stage-card');
 
       const statusCard = document.getElementById('status-lights-card');
+      const partyCard = document.getElementById('party-panel');
       const simCard = document.getElementById('sim-control-card');
 
       const activeTabCls = 'px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center gap-1.5 bg-slate-900 text-white shadow-xs';
@@ -3208,10 +3390,11 @@
         paperFooter.classList.add('hidden');
         stageCard.className = 'relative bg-white rounded-3xl border border-[#e5e0d5] shadow-md overflow-hidden flex-1 min-h-[460px] lg:min-h-[600px] flex flex-col';
 
+        rightPane.appendChild(partyCard);
         rightPane.appendChild(statusCard);
         rightPane.appendChild(simCard);
-        document.getElementById('sim-body').classList.remove('hidden');
-        document.getElementById('sim-collapse-icon').textContent = '▾';
+        document.getElementById('sim-body').classList.toggle('hidden', APP.partyMode);
+        document.getElementById('sim-collapse-icon').textContent = APP.partyMode ? '▸（展開滑桿）' : '▾';
 
         applyHandModeVisuals(APP.builtinMode);
       } else {
@@ -3224,6 +3407,7 @@
         paperFooter.classList.remove('hidden');
         stageCard.className = 'relative bg-white rounded-3xl border border-[#e5e0d5] shadow-md overflow-hidden min-h-[340px] sm:min-h-[380px] flex-1 flex flex-col';
 
+        paperFooter.appendChild(partyCard);
         paperFooter.appendChild(statusCard);
         paperFooter.appendChild(simCard);
         document.getElementById('sim-body').classList.add('hidden');
@@ -3275,6 +3459,11 @@
       document.getElementById('correct-overlay').classList.add('hidden');
       document.getElementById('lock-hud').classList.add('hidden');
       updatePaperCountPill();
+
+      // 若處於大屏同樂模式，換題時重置回合為準備狀態並通知學生端待機
+      if (APP.partyMode && typeof onPartyQuestionChanged === 'function') {
+        onPartyQuestionChanged();
+      }
 
       if (APP.section === 'bank2d') {
         const list = getFiltered2DQuestions();
@@ -3954,11 +4143,19 @@
         palmForceArrowObj.scale.setScalar(Math.sin(nowMs * 0.008) * 0.06 + 1);
       }
 
-      // 編輯器開啟時暫停主畫面自動判題，避免誤觸發
+      // 編輯器開啟時暫停主畫面自動判題；大屏同樂計時中也不因主畫面誤觸發提前揭曉
       if (document.getElementById('editor-modal').classList.contains('hidden')) {
-        evaluatePose(dt);
+        if (!(APP.partyMode && PARTY.phase === 'active')) {
+          evaluatePose(dt);
+        }
       } else {
         renderEditorPreviewFrame(dt);
+      }
+
+      // 更新大屏同樂即時碼錶
+      if (APP.partyMode && PARTY.phase === 'active') {
+        const sec = ((Date.now() - PARTY.roundStartMs) / 1000).toFixed(1);
+        document.getElementById('party-timer-val').textContent = `${sec}s`;
       }
 
       renderer.render(scene, camera);
@@ -4974,8 +5171,20 @@
     }
 
     // =========================================================================
-    // 13. 大屏端：4 碼房間碼、QR Code 與 PeerJS WebRTC（含接收手機拍題分塊圖片）
+    // 13. 大屏端：4 碼房間碼、QR Code、PeerJS 多人星狀連線 & 大屏同樂競賽引擎
     // =========================================================================
+    const PARTY = {
+      players: new Map(),       // key = seatKey (lowercase trimmed seatNo) -> Player record
+      connToSeat: new Map(),    // key = peerId -> seatKey
+      rawConns: new Map(),      // key = peerId -> DataConnection (even before join)
+      phase: 'idle',            // 'idle' | 'active' | 'ended'
+      roundId: 0,
+      roundsPlayed: 0,
+      roundStartMs: 0,
+      roundSolvedOrder: [],     // [{ seatKey, seatNo, rank, points, elapsedMs }]
+      activeTab: 'round',       // 'round' | 'total' | 'lobby'
+    };
+
     function generateRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = '';
@@ -4989,10 +5198,11 @@
     }
 
     function getPhoneConnectUrl() {
+      const partyQuery = APP.partyMode ? '&party=1' : '';
       if (isNonStandardHost()) {
-        return `https://your-site.vercel.app/?role=phone&room=${APP.roomCode}`;
+        return `https://your-site.vercel.app/?role=phone&room=${APP.roomCode}${partyQuery}`;
       }
-      return `${window.location.origin}${window.location.pathname}?role=phone&room=${APP.roomCode}`;
+      return `${window.location.origin}${window.location.pathname}?role=phone&room=${APP.roomCode}${partyQuery}`;
     }
 
     function renderQrCodes() {
@@ -5016,9 +5226,507 @@
       }
     }
 
+    // --- 🎉 大屏同樂模式核心控制 ---
+    function togglePartyMode(forceVal) {
+      APP.partyMode = typeof forceVal === 'boolean' ? forceVal : !APP.partyMode;
+      const btn = document.getElementById('btn-toggle-party');
+      const pill = document.getElementById('party-online-pill');
+      const partyPanel = document.getElementById('party-panel');
+      const statusCard = document.getElementById('status-lights-card');
+
+      if (APP.partyMode) {
+        btn.className = 'px-3 sm:px-3.5 py-2 rounded-2xl border-2 border-purple-600 bg-purple-600 hover:bg-purple-700 text-white font-black text-xs sm:text-sm transition flex items-center gap-1.5 shadow-md shadow-purple-500/25';
+        pill.classList.remove('hidden');
+        partyPanel.classList.remove('hidden');
+        statusCard.classList.add('hidden');
+        document.getElementById('sim-body').classList.add('hidden');
+        document.getElementById('sim-collapse-icon').textContent = '▸（展開滑桿）';
+        showToast('🎉 已開啟「大屏同樂模式」！請讓學生掃描 QR Code 輸入座號加入', '🎉');
+        // 廣播通知所有已連線的手機切換為大屏同樂模式
+        broadcastToAllConns({ type: 'room_mode', partyMode: true });
+        renderPartyUI();
+      } else {
+        btn.className = 'px-3 sm:px-3.5 py-2 rounded-2xl border-2 border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 font-black text-xs sm:text-sm transition flex items-center gap-1.5 shadow-xs';
+        pill.classList.add('hidden');
+        partyPanel.classList.add('hidden');
+        statusCard.classList.remove('hidden');
+        PARTY.phase = 'idle';
+        broadcastToAllConns({ type: 'room_mode', partyMode: false });
+        showToast('已切回單機／單人示範模式', '🖥️');
+      }
+
+      renderQrCodes();
+      updatePartyHeaderCount();
+      playClickSound(600);
+    }
+
+    function broadcastToAllConns(payload) {
+      PARTY.rawConns.forEach((c) => {
+        if (c && c.open) {
+          try { c.send(payload); } catch (e) {}
+        }
+      });
+    }
+
+    function buildRoundStartPayload() {
+      const data = getActiveQuestionData();
+      if (!data) return null;
+      return {
+        type: 'party_round_start',
+        roundId: PARTY.roundId,
+        mode: data.mode,
+        title: data.title,
+        thumbMeaning: data.thumbMeaning || 'I',
+        targetThumb: data.targetThumb || [0, 1, 0],
+        targetI: data.targetI || [1, 0, 0],
+        targetB: data.targetB || [0, 1, 0],
+        targetF: data.targetF || [0, 0, 1],
+        toleranceDeg: APP.toleranceDeg,
+        holdTargetSec: APP.holdTargetSec,
+      };
+    }
+
+    function onPartyQuestionChanged() {
+      PARTY.phase = 'idle';
+      PARTY.roundSolvedOrder = [];
+      PARTY.players.forEach((p) => {
+        p.roundSolved = false;
+        p.roundRank = null;
+        p.roundScore = 0;
+        p.roundTimeMs = null;
+      });
+      document.getElementById('party-timer-val').textContent = '00.0s';
+      document.getElementById('btn-party-start').classList.remove('hidden');
+      document.getElementById('btn-party-end').classList.add('hidden');
+      const data = getActiveQuestionData();
+      broadcastToAllConns({
+        type: 'party_waiting',
+        mode: data ? data.mode : APP.activeHandMode,
+        title: data ? data.title : '準備下一題...',
+      });
+      renderPartyUI();
+    }
+
+    function startPartyRound() {
+      const data = getActiveQuestionData();
+      if (!data) {
+        showToast('目前沒有可作答的題目，請先選擇題庫或新增試題', '⚠️');
+        return;
+      }
+      PARTY.roundId += 1;
+      PARTY.roundsPlayed += 1;
+      PARTY.phase = 'active';
+      PARTY.roundStartMs = Date.now();
+      PARTY.roundSolvedOrder = [];
+      PARTY.players.forEach((p) => {
+        p.roundSolved = false;
+        p.roundRank = null;
+        p.roundScore = 0;
+        p.roundTimeMs = null;
+      });
+
+      document.getElementById('btn-party-start').classList.add('hidden');
+      document.getElementById('btn-party-end').classList.remove('hidden');
+      switchPartyTab('round');
+
+      const payload = buildRoundStartPayload();
+      broadcastToAllConns(payload);
+      renderPartyUI();
+      showToast('🚀 本題計時開始！學生手機已同步解鎖作答', '🚀');
+      playClickSound(720);
+    }
+
+    function endPartyRoundAndReveal() {
+      PARTY.phase = 'ended';
+      document.getElementById('btn-party-start').classList.remove('hidden');
+      document.getElementById('btn-party-end').classList.add('hidden');
+
+      const data = getActiveQuestionData();
+      broadcastToAllConns({
+        type: 'party_round_end',
+        roundId: PARTY.roundId,
+        summary: data ? data.answerSummary : '本題結束！',
+      });
+
+      renderPartyUI();
+      // 自動示範正確 3D 手勢並揭曉本題解答
+      if (data && !APP.solvedCurrent) {
+        demoCorrectPose();
+      }
+      showToast('已結束本題計時並示範正確解答！', '👀');
+    }
+
+    function partyNextAndStart() {
+      nextQuestion();
+      setTimeout(() => {
+        if (APP.partyMode) startPartyRound();
+      }, 120);
+    }
+
+    function handlePartyJoin(conn, rawSeat) {
+      const cleanSeat = String(rawSeat || '').trim().slice(0, 12) || `同學_${conn.peer.slice(-3)}`;
+      const seatKey = cleanSeat.toLowerCase();
+
+      // 若同一座號斷線重連，保留原本累積成績與答題紀錄！
+      let player = PARTY.players.get(seatKey);
+      if (player) {
+        player.conn = conn;
+        player.peerId = conn.peer;
+        player.seatNo = cleanSeat;
+        player.connected = true;
+      } else {
+        player = {
+          seatKey,
+          seatNo: cleanSeat,
+          peerId: conn.peer,
+          conn,
+          connected: true,
+          totalScore: 0,
+          solvedCount: 0,
+          totalTimeMs: 0,
+          roundSolved: false,
+          roundRank: null,
+          roundScore: 0,
+          roundTimeMs: null,
+        };
+        PARTY.players.set(seatKey, player);
+      }
+      PARTY.connToSeat.set(conn.peer, seatKey);
+
+      const data = getActiveQuestionData();
+      try {
+        conn.send({
+          type: 'party_welcome',
+          seatNo: player.seatNo,
+          totalScore: player.totalScore,
+          solvedCount: player.solvedCount,
+          phase: PARTY.phase,
+          mode: data ? data.mode : APP.activeHandMode,
+          title: data ? data.title : '等待開始',
+          roundPayload: (PARTY.phase === 'active' && !player.roundSolved) ? buildRoundStartPayload() : null,
+          alreadySolvedRank: player.roundSolved ? player.roundRank : null,
+          alreadySolvedPoints: player.roundSolved ? player.roundScore : 0,
+        });
+      } catch (e) {}
+
+      updatePartyHeaderCount();
+      renderPartyUI();
+      showToast(`👋 ${player.seatNo} 已加入大屏同樂！`, '🎉');
+      playClickSound(640);
+    }
+
+    function handlePartySolved(conn, msg) {
+      const seatKey = PARTY.connToSeat.get(conn.peer);
+      if (!seatKey) return;
+      const player = PARTY.players.get(seatKey);
+      if (!player) return;
+      if (PARTY.phase !== 'active' || msg.roundId !== PARTY.roundId || player.roundSolved) return;
+
+      const elapsedMs = Math.max(200, Date.now() - PARTY.roundStartMs);
+      const rank = PARTY.roundSolvedOrder.length + 1;
+      // 名次遞減加權：第 1 名 100 分，每名 -5 分，最低 60 分
+      const points = Math.max(60, 100 - (rank - 1) * 5);
+
+      player.roundSolved = true;
+      player.roundRank = rank;
+      player.roundScore = points;
+      player.roundTimeMs = elapsedMs;
+      player.totalScore += points;
+      player.solvedCount += 1;
+      player.totalTimeMs += elapsedMs;
+
+      PARTY.roundSolvedOrder.push({
+        seatKey,
+        seatNo: player.seatNo,
+        rank,
+        points,
+        elapsedMs,
+      });
+
+      try {
+        conn.send({
+          type: 'party_rank_result',
+          roundId: PARTY.roundId,
+          rank,
+          points,
+          totalScore: player.totalScore,
+          elapsedSec: (elapsedMs / 1000).toFixed(1),
+        });
+      } catch (e) {}
+
+      // 依名次播放清脆得分音（第 1 名播放完整和弦，後續播放悅耳提示音）
+      if (rank === 1) {
+        playCorrectSound();
+        launchConfetti();
+      } else {
+        playLockTickSound(Math.max(0.2, 1 - rank * 0.1));
+      }
+
+      renderPartyUI();
+    }
+
+    function getSortedTotalPlayers() {
+      return Array.from(PARTY.players.values()).sort((a, b) => {
+        if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+        if (b.solvedCount !== a.solvedCount) return b.solvedCount - a.solvedCount;
+        return a.totalTimeMs - b.totalTimeMs;
+      });
+    }
+
+    function getOnlinePlayersCount() {
+      let n = 0;
+      PARTY.players.forEach((p) => { if (p.connected) n++; });
+      return n;
+    }
+
+    function updatePartyHeaderCount() {
+      const online = getOnlinePlayersCount();
+      const total = PARTY.players.size;
+      document.getElementById('party-online-pill').textContent = `${online}人`;
+      document.getElementById('party-count-badge').textContent = `👥 ${online} 人在線`;
+      document.getElementById('party-sub-status').textContent = online > 0
+        ? `共 ${total} 位同學報到・隨時可開始計時`
+        : '請讓學生掃描 QR Code 輸入座號加入';
+
+      if (APP.partyMode) {
+        updateScreenConnUI(online > 0 ? 'connected' : 'ready', online > 0 ? `同樂連線中：${online} 位學生` : '等待學生掃碼加入同樂...');
+      }
+    }
+
+    function switchPartyTab(tab) {
+      PARTY.activeTab = tab;
+      ['round', 'total', 'lobby'].forEach((t) => {
+        const el = document.getElementById(`ptab-${t}`);
+        if (!el) return;
+        el.className = (t === tab)
+          ? 'py-1.5 rounded-lg bg-white text-purple-800 shadow-xs transition'
+          : 'py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      });
+      renderPartyUI();
+    }
+
+    function medalIcon(rank) {
+      if (rank === 1) return '🥇';
+      if (rank === 2) return '🥈';
+      if (rank === 3) return '🥉';
+      return `#${rank}`;
+    }
+
+    function renderPartyUI() {
+      const online = getOnlinePlayersCount();
+      const solved = PARTY.roundSolvedOrder.length;
+      const denom = Math.max(online, solved, 1);
+      const pct = Math.min(100, Math.round((solved / denom) * 100));
+
+      const phaseLbl = document.getElementById('party-phase-label');
+      if (PARTY.phase === 'active') {
+        phaseLbl.textContent = '🔥 本題作答計時中...';
+        phaseLbl.className = 'text-emerald-700 font-black';
+      } else if (PARTY.phase === 'ended') {
+        phaseLbl.textContent = '✅ 本題已結束並揭曉';
+        phaseLbl.className = 'text-blue-700 font-black';
+      } else {
+        phaseLbl.textContent = '⏳ 準備中（按上方開始計時）';
+        phaseLbl.className = 'text-slate-600 font-bold';
+      }
+
+      document.getElementById('party-progress-bar').style.width = `${online === 0 && solved === 0 ? 0 : pct}%`;
+      document.getElementById('party-solved-ratio').textContent = `本題已完成 ${solved} / ${Math.max(online, solved)} 人`;
+
+      const body = document.getElementById('party-list-body');
+      body.innerHTML = '';
+
+      if (PARTY.activeTab === 'round') {
+        if (PARTY.roundSolvedOrder.length === 0) {
+          body.innerHTML = `<div class="text-center py-6 px-3 rounded-2xl bg-[#faf8f4] border border-dashed border-[#dcd6c8] text-xs font-bold text-slate-400">
+            ${PARTY.phase === 'active' ? '🔥 等待首位同學轉到正確方向...' : '按下「🚀 開始本題作答」後，這裡會即時顯示完成排序！'}
+          </div>`;
+          return;
+        }
+        PARTY.roundSolvedOrder.forEach((item) => {
+          const isTop3 = item.rank <= 3;
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between px-3 py-2 rounded-2xl border transition animate-pop-in ${
+            item.rank === 1 ? 'bg-amber-50 border-amber-300' :
+            item.rank === 2 ? 'bg-slate-50 border-slate-300' :
+            item.rank === 3 ? 'bg-orange-50/70 border-orange-200' : 'bg-white border-[#ece7dc]'
+          }`;
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-7 text-center font-black ${isTop3 ? 'text-lg' : 'text-xs text-slate-500'}">${medalIcon(item.rank)}</span>
+              <span class="font-black text-slate-900 text-sm sm:text-base truncate">${escapeHtml(item.seatNo)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-xs font-bold text-slate-500">${(item.elapsedMs / 1000).toFixed(1)}s</span>
+              <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-mono font-black text-xs">+${item.points}</span>
+            </div>
+          `;
+          body.appendChild(row);
+        });
+      } else if (PARTY.activeTab === 'total') {
+        const sorted = getSortedTotalPlayers();
+        if (sorted.length === 0) {
+          body.innerHTML = `<div class="text-center py-6 rounded-2xl bg-[#faf8f4] text-xs font-bold text-slate-400">尚未有學生報到</div>`;
+          return;
+        }
+        sorted.forEach((p, idx) => {
+          const rank = idx + 1;
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between px-3 py-2 rounded-2xl bg-[#faf8f4] border border-[#e5e0d5]';
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-7 text-center font-black ${rank <= 3 ? 'text-lg' : 'text-xs text-slate-500'}">${medalIcon(rank)}</span>
+              <span class="font-black text-slate-900 text-sm truncate">${escapeHtml(p.seatNo)}</span>
+              ${p.connected ? '<span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>' : '<span class="w-2 h-2 rounded-full bg-slate-300 shrink-0" title="已離線"></span>'}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[11px] font-bold text-slate-500">對 ${p.solvedCount} 題</span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 font-mono font-black text-sm">${p.totalScore} 分</span>
+            </div>
+          `;
+          body.appendChild(row);
+        });
+      } else {
+        const all = Array.from(PARTY.players.values());
+        if (all.length === 0) {
+          body.innerHTML = `<div class="text-center py-6 rounded-2xl bg-[#faf8f4] text-xs font-bold text-slate-400">請點右上角「📱 QR」讓全班掃碼加入！</div>`;
+          return;
+        }
+        const wrap = document.createElement('div');
+        wrap.className = 'flex flex-wrap gap-1.5 p-1';
+        all.forEach((p) => {
+          const chip = document.createElement('span');
+          chip.className = p.connected
+            ? 'px-2.5 py-1 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 font-black text-xs flex items-center gap-1'
+            : 'px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 font-bold text-xs flex items-center gap-1';
+          chip.innerHTML = `<span class="w-2 h-2 rounded-full ${p.connected ? 'bg-emerald-500' : 'bg-slate-300'}"></span>${escapeHtml(p.seatNo)}`;
+          wrap.appendChild(chip);
+        });
+        body.appendChild(wrap);
+      }
+    }
+
+    function openPodiumModal() {
+      const sorted = getSortedTotalPlayers();
+      document.getElementById('podium-modal').classList.remove('hidden');
+      document.getElementById('podium-summary-sub').textContent = `共進行 ${PARTY.roundsPlayed} 回合・${sorted.length} 位同學參與`;
+
+      // 前三名頒獎台（左 2nd / 中 1st / 右 3rd）
+      const top3El = document.getElementById('podium-top3');
+      top3El.innerHTML = '';
+      const slots = [
+        { idx: 1, medal: '🥈', height: 'min-h-[126px]', bg: 'bg-slate-100 border-slate-300', badge: '第 2 名' },
+        { idx: 0, medal: '🥇', height: 'min-h-[156px]', bg: 'bg-amber-50 border-amber-400 shadow-md', badge: '冠軍' },
+        { idx: 2, medal: '🥉', height: 'min-h-[112px]', bg: 'bg-orange-50 border-orange-300', badge: '第 3 名' },
+      ];
+      slots.forEach((sl) => {
+        const p = sorted[sl.idx];
+        const card = document.createElement('div');
+        card.className = `rounded-3xl border-2 p-3 text-center flex flex-col items-center justify-center gap-1 ${sl.bg} ${sl.height}`;
+        if (p) {
+          card.innerHTML = `
+            <div class="text-3xl sm:text-4xl">${sl.medal}</div>
+            <div class="text-xs font-extrabold text-slate-500">${sl.badge}</div>
+            <div class="text-lg sm:text-xl font-black text-slate-900 truncate max-w-full">${escapeHtml(p.seatNo)}</div>
+            <div class="px-3 py-0.5 rounded-xl bg-slate-900 text-white font-mono font-black text-sm sm:text-base">${p.totalScore} 分</div>
+          `;
+        } else {
+          card.innerHTML = `<div class="text-2xl opacity-30">${sl.medal}</div><div class="text-xs font-bold text-slate-400">從缺</div>`;
+        }
+        top3El.appendChild(card);
+      });
+
+      // 完整名單表格
+      const tbl = document.getElementById('podium-full-table');
+      tbl.innerHTML = '';
+      if (sorted.length === 0) {
+        tbl.innerHTML = `<div class="p-6 text-center text-sm font-bold text-slate-400">目前尚無同學參賽紀錄</div>`;
+      } else {
+        sorted.forEach((p, idx) => {
+          const rank = idx + 1;
+          const avg = p.solvedCount > 0 ? `${(p.totalTimeMs / p.solvedCount / 1000).toFixed(1)}s` : '--';
+          const row = document.createElement('div');
+          row.className = 'px-4 py-2.5 grid grid-cols-12 items-center text-sm font-bold bg-white';
+          row.innerHTML = `
+            <div class="col-span-2 font-black ${rank <= 3 ? 'text-lg' : 'text-slate-500'}">${medalIcon(rank)}</div>
+            <div class="col-span-4 font-black text-slate-900 truncate">${escapeHtml(p.seatNo)}</div>
+            <div class="col-span-2 text-center text-slate-600">${p.solvedCount} 題</div>
+            <div class="col-span-2 text-center font-mono text-slate-500">${avg}</div>
+            <div class="col-span-2 text-right font-mono font-black text-amber-700 text-base">${p.totalScore} 分</div>
+          `;
+          tbl.appendChild(row);
+
+          // 同步發送個人最終名次與總分至該同學手機！
+          if (p.conn && p.conn.open) {
+            try {
+              p.conn.send({
+                type: 'party_final',
+                finalRank: rank,
+                totalPlayers: sorted.length,
+                totalScore: p.totalScore,
+                solvedCount: p.solvedCount,
+              });
+            } catch (e) {}
+          }
+        });
+      }
+
+      playCorrectSound();
+      launchConfetti();
+    }
+
+    function closePodiumModal() {
+      document.getElementById('podium-modal').classList.add('hidden');
+    }
+
+    function exportPartyCsv() {
+      const sorted = getSortedTotalPlayers();
+      if (sorted.length === 0) {
+        showToast('目前尚無成績可匯出', '⚠️');
+        return;
+      }
+      const rows = [['名次', '座號或代號', '總成績', '答對題數', '平均耗時(秒)']];
+      sorted.forEach((p, i) => {
+        const avg = p.solvedCount > 0 ? (p.totalTimeMs / p.solvedCount / 1000).toFixed(2) : '';
+        rows.push([i + 1, `"${String(p.seatNo).replace(/"/g, '""')}"`, p.totalScore, p.solvedCount, avg]);
+      });
+      const csv = '\uFEFF' + rows.map((r) => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `安培定律大屏同樂成績_${APP.roomCode}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已匯出全班成績單 (.csv)！', '⬇️');
+    }
+
+    function resetPartyScores() {
+      PARTY.roundsPlayed = 0;
+      PARTY.roundId += 1;
+      PARTY.phase = 'idle';
+      PARTY.roundSolvedOrder = [];
+      PARTY.players.forEach((p) => {
+        p.totalScore = 0;
+        p.solvedCount = 0;
+        p.totalTimeMs = 0;
+        p.roundSolved = false;
+        p.roundRank = null;
+        p.roundScore = 0;
+        p.roundTimeMs = null;
+      });
+      broadcastToAllConns({ type: 'party_reset' });
+      renderPartyUI();
+      closePodiumModal();
+      showToast('已重置全班分數，可以開始新的一局！', '🔄');
+    }
+
     function initScreenPeer() {
       if (APP.peer) { try { APP.peer.destroy(); } catch (e) {} }
       APP.phoneConnected = false;
+      PARTY.rawConns.clear();
       updateScreenConnUI('waiting', '建立 WebRTC 房間中...');
 
       if (typeof Peer === 'undefined') {
@@ -5033,31 +5741,49 @@
         peer.on('open', () => updateScreenConnUI('ready', '等待手機掃碼連線...'));
 
         peer.on('connection', (conn) => {
-          if (APP.conn && APP.conn.open) { try { APP.conn.close(); } catch (e) {} }
+          // 單人模式時取代舊連線；大屏同樂模式時保留所有學生連線！
+          if (!APP.partyMode && APP.conn && APP.conn.open && APP.conn.peer !== conn.peer) {
+            try { APP.conn.close(); } catch (e) {}
+          }
           APP.conn = conn;
+          PARTY.rawConns.set(conn.peer, conn);
 
           conn.on('open', () => {
             APP.phoneConnected = true;
-            APP.inputSource = 'phone';
-            updateInputSourceBadge();
-            updateScreenConnUI('connected', '手機已連線！即時同步中');
-            showToast('手機已連線大屏！', '📱');
-            playClickSound(680);
-            closeQrModal();
-            sendStateToPhone();
+            try { conn.send({ type: 'room_mode', partyMode: APP.partyMode }); } catch (e) {}
+
+            if (!APP.partyMode) {
+              APP.inputSource = 'phone';
+              updateInputSourceBadge();
+              updateScreenConnUI('connected', '手機已連線！即時同步中');
+              showToast('手機已連線大屏！', '📱');
+              playClickSound(680);
+              closeQrModal();
+              sendStateToPhone();
+            } else {
+              updatePartyHeaderCount();
+            }
           });
 
           conn.on('data', (msg) => {
             if (!msg || typeof msg !== 'object') return;
-            if (msg.type === 'quat' && Array.isArray(msg.q) && msg.q.length === 4) {
+            if (msg.type === 'party_join') {
+              if (!APP.partyMode) togglePartyMode(true);
+              handlePartyJoin(conn, msg.seatNo);
+            } else if (msg.type === 'party_solved') {
+              handlePartySolved(conn, msg);
+            } else if (msg.type === 'quat' && Array.isArray(msg.q) && msg.q.length === 4) {
+              if (APP.partyMode) return; // 同樂模式由各手機端本地判題，不搶控大屏 3D 手勢
               APP.inputSource = 'phone';
               updateInputSourceBadge();
               APP.targetQuat.set(msg.q[0], msg.q[1], msg.q[2], msg.q[3]).normalize();
             } else if (msg.type === 'next_question') {
-              nextQuestion();
+              if (!APP.partyMode) nextQuestion();
             } else if (msg.type === 'calibrated') {
-              showToast('手機已完成一鍵歸零校準！', '🧭');
-              playClickSound(620);
+              if (!APP.partyMode) {
+                showToast('手機已完成一鍵歸零校準！', '🧭');
+                playClickSound(620);
+              }
             } else if (msg.type === 'img_start') {
               APP.incomingImgChunks = { total: msg.total, parts: new Array(msg.total) };
               showToast('正在接收手機傳送的紙本試題圖片...', '📷');
@@ -5079,11 +5805,24 @@
           });
 
           conn.on('close', () => {
-            APP.phoneConnected = false;
-            APP.inputSource = 'sim';
-            updateInputSourceBadge();
-            updateScreenConnUI('ready', '手機已斷線，等待重連...');
-            showToast('手機連線已中斷', '⚠️');
+            PARTY.rawConns.delete(conn.peer);
+            const seatKey = PARTY.connToSeat.get(conn.peer);
+            if (seatKey) {
+              const p = PARTY.players.get(seatKey);
+              if (p && p.peerId === conn.peer) p.connected = false;
+              PARTY.connToSeat.delete(conn.peer);
+            }
+
+            if (APP.partyMode) {
+              updatePartyHeaderCount();
+              renderPartyUI();
+            } else if (APP.conn && APP.conn.peer === conn.peer) {
+              APP.phoneConnected = false;
+              APP.inputSource = 'sim';
+              updateInputSourceBadge();
+              updateScreenConnUI('ready', '手機已斷線，等待重連...');
+              showToast('手機連線已中斷', '⚠️');
+            }
           });
         });
 
@@ -5149,17 +5888,42 @@
     function toggleQrModal() { document.getElementById('qr-modal').classList.toggle('hidden'); }
 
     // =========================================================================
-    // 14. 手機端：四元數相對歸零演算法 (q_rel = q_cal^{-1} * q_current)、斷線重連與拍題傳圖
+    // 14. 手機端：四元數相對歸零、大屏同樂本地即時判題、斷線重連與拍題傳圖
     // =========================================================================
     const Q_ENU_TO_3D = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
     const AXIS_X = new THREE.Vector3(1, 0, 0);
     const AXIS_Y = new THREE.Vector3(0, 1, 0);
     const AXIS_Z = new THREE.Vector3(0, 0, 1);
 
-    function initPhoneView(roomFromUrl) {
+    const PHONE_SEAT_KEY = 'ampere_3d_phone_seat_v1';
+    const PHONE_PARTY = {
+      active: false,            // 是否處於大屏同樂多人競賽模式
+      seatNo: '',
+      totalScore: 0,
+      phase: 'waiting',         // 'waiting' | 'active' | 'solved' | 'ended'
+      round: null,              // 當前題目目標向量與容許誤差
+      submitted: false,
+      currentQuat: new THREE.Quaternion(),
+      holdTime: 0,
+      lastTickPct: 0,
+      lastFrameMs: 0,
+      loopStarted: false,
+    };
+
+    function initPhoneView(roomFromUrl, isPartyFromUrl) {
       APP.roomCode = (roomFromUrl || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
       document.getElementById('phone-room-input').value = APP.roomCode;
       document.getElementById('phone-room-label').textContent = APP.roomCode || '----';
+
+      PHONE_PARTY.active = Boolean(isPartyFromUrl);
+      try {
+        const savedSeat = localStorage.getItem(PHONE_SEAT_KEY) || '';
+        document.getElementById('phone-seat-input').value = savedSeat;
+      } catch (e) {}
+
+      if (PHONE_PARTY.active) {
+        document.getElementById('btn-phone-activate').innerHTML = '<span>🎉</span> 授權陀螺儀並加入大屏同樂';
+      }
 
       const isSecure = window.isSecureContext || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
       document.getElementById('phone-http-warning').classList.toggle('hidden', isSecure);
@@ -5172,6 +5936,11 @@
           showToast('偵測到返回視窗，點擊右上角「🔄 重連」即可續接原房間', '📱');
         }
       });
+
+      if (!PHONE_PARTY.loopStarted) {
+        PHONE_PARTY.loopStarted = true;
+        requestAnimationFrame(phonePartyJudgeLoop);
+      }
     }
 
     async function activatePhoneController() {
@@ -5180,6 +5949,17 @@
         showToast('請先輸入大屏顯示的 4 碼房間代碼', '⚠️');
         return;
       }
+      const seat = document.getElementById('phone-seat-input').value.trim().slice(0, 12);
+      if (PHONE_PARTY.active && !seat) {
+        showToast('大屏同樂模式請先輸入你的座號或代號！', '⚠️');
+        document.getElementById('phone-seat-input').focus();
+        return;
+      }
+      PHONE_PARTY.seatNo = seat;
+      if (seat) {
+        try { localStorage.setItem(PHONE_SEAT_KEY, seat); } catch (e) {}
+      }
+
       APP.roomCode = code;
       document.getElementById('phone-room-label').textContent = code;
 
@@ -5214,7 +5994,32 @@
       APP.phoneActivated = true;
       document.getElementById('phone-start-card').classList.add('hidden');
       document.getElementById('phone-active-panel').classList.remove('hidden');
+      applyPhonePartyLayout(PHONE_PARTY.active);
       connectPhoneToScreen();
+    }
+
+    function applyPhonePartyLayout(isParty) {
+      PHONE_PARTY.active = isParty;
+      document.getElementById('phone-party-hud').classList.toggle('hidden', !isParty);
+      document.getElementById('btn-phone-next-q').classList.toggle('hidden', isParty);
+      document.getElementById('phone-tabs-bar').classList.toggle('hidden', isParty);
+      if (isParty) {
+        switchPhoneTab('sensor');
+        document.getElementById('phone-party-seat-tag').textContent = PHONE_PARTY.seatNo ? `👤 ${PHONE_PARTY.seatNo}` : '👤 尚未報到';
+        document.getElementById('phone-inline-seat-edit').classList.toggle('hidden', Boolean(PHONE_PARTY.seatNo));
+      }
+    }
+
+    function submitQuickSeatNo() {
+      const val = document.getElementById('phone-seat-quick-input').value.trim().slice(0, 12);
+      if (!val) { showToast('請輸入座號或代號', '⚠️'); return; }
+      PHONE_PARTY.seatNo = val;
+      try { localStorage.setItem(PHONE_SEAT_KEY, val); } catch (e) {}
+      document.getElementById('phone-party-seat-tag').textContent = `👤 ${val}`;
+      document.getElementById('phone-inline-seat-edit').classList.add('hidden');
+      if (APP.conn && APP.conn.open) {
+        APP.conn.send({ type: 'party_join', seatNo: val });
+      }
     }
 
     function connectPhoneToScreen() {
@@ -5232,7 +6037,6 @@
         APP.peer = peer;
 
         peer.on('open', () => {
-          // reliable: true 確保拍題傳圖與姿態資料皆穩定送達
           const conn = peer.connect(`ampere-3d-${APP.roomCode}`, { reliable: true });
           APP.conn = conn;
 
@@ -5242,11 +6046,77 @@
             document.getElementById('btn-phone-reconnect').classList.add('hidden');
             showToast('成功連線大屏！請面對大屏按「一鍵歸零」', '🎉');
             if (navigator.vibrate) navigator.vibrate(70);
+
+            // 若帶入座號或為同樂模式，立即送出報到訊息
+            if (PHONE_PARTY.active || PHONE_PARTY.seatNo) {
+              if (PHONE_PARTY.seatNo) {
+                try { conn.send({ type: 'party_join', seatNo: PHONE_PARTY.seatNo }); } catch (e) {}
+              }
+            }
           });
 
           conn.on('data', (msg) => {
             if (!msg || typeof msg !== 'object') return;
-            if (msg.type === 'state') {
+            if (msg.type === 'room_mode') {
+              applyPhonePartyLayout(Boolean(msg.partyMode));
+              if (msg.partyMode && PHONE_PARTY.seatNo) {
+                try { conn.send({ type: 'party_join', seatNo: PHONE_PARTY.seatNo }); } catch (e) {}
+              }
+            } else if (msg.type === 'party_welcome') {
+              applyPhonePartyLayout(true);
+              PHONE_PARTY.seatNo = msg.seatNo;
+              PHONE_PARTY.totalScore = msg.totalScore || 0;
+              document.getElementById('phone-party-seat-tag').textContent = `👤 ${msg.seatNo}`;
+              document.getElementById('phone-party-score-val').textContent = PHONE_PARTY.totalScore;
+              document.getElementById('phone-inline-seat-edit').classList.add('hidden');
+              applyPhoneModeUI(msg.mode, msg.title, '請先按下「一鍵歸零」準備作答！');
+
+              if (msg.roundPayload) {
+                onPhonePartyRoundStart(msg.roundPayload);
+              } else if (msg.alreadySolvedRank) {
+                PHONE_PARTY.phase = 'solved';
+                setPhonePartyPhasePill('solved', `✅ 本題第 ${msg.alreadySolvedRank} 名 (+${msg.alreadySolvedPoints})`);
+                document.getElementById('phone-local-judge-box').classList.add('hidden');
+              } else {
+                PHONE_PARTY.phase = 'waiting';
+                setPhonePartyPhasePill('waiting', '⏳ 等待老師開始本題');
+                document.getElementById('phone-local-judge-box').classList.add('hidden');
+              }
+            } else if (msg.type === 'party_waiting') {
+              PHONE_PARTY.phase = 'waiting';
+              PHONE_PARTY.round = null;
+              PHONE_PARTY.submitted = false;
+              PHONE_PARTY.holdTime = 0;
+              hidePhoneCorrectBanner();
+              applyPhoneModeUI(msg.mode, msg.title, '等待老師按下開始計時（可先按歸零校準）');
+              setPhonePartyPhasePill('waiting', '⏳ 等待老師開始');
+              document.getElementById('phone-local-judge-box').classList.add('hidden');
+            } else if (msg.type === 'party_round_start') {
+              onPhonePartyRoundStart(msg);
+            } else if (msg.type === 'party_rank_result') {
+              PHONE_PARTY.totalScore = msg.totalScore;
+              document.getElementById('phone-party-score-val').textContent = msg.totalScore;
+              setPhonePartyPhasePill('solved', `${medalIcon(msg.rank)} 第 ${msg.rank} 名 (+${msg.points})`);
+              showPhonePartyRankBanner(msg.rank, msg.points, msg.totalScore, msg.elapsedSec);
+            } else if (msg.type === 'party_round_end') {
+              PHONE_PARTY.phase = 'ended';
+              document.getElementById('phone-local-judge-box').classList.add('hidden');
+              if (!PHONE_PARTY.submitted) {
+                setPhonePartyPhasePill('ended', '⏹️ 本題結束，請看大屏詳解');
+                showToast('本題作答結束，請看大屏正解！', '👀');
+              }
+            } else if (msg.type === 'party_final') {
+              showPhonePartyFinalBanner(msg.finalRank, msg.totalPlayers, msg.totalScore, msg.solvedCount);
+            } else if (msg.type === 'party_reset') {
+              PHONE_PARTY.totalScore = 0;
+              PHONE_PARTY.phase = 'waiting';
+              PHONE_PARTY.submitted = false;
+              document.getElementById('phone-party-score-val').textContent = '0';
+              hidePhoneCorrectBanner();
+              setPhonePartyPhasePill('waiting', '🔄 已開新局，等待開始');
+              document.getElementById('phone-local-judge-box').classList.add('hidden');
+              showToast('老師已重置分數，準備開始新的一局！', '🔄');
+            } else if (msg.type === 'state') {
               applyPhoneModeUI(msg.mode, msg.title, msg.prompt);
             } else if (msg.type === 'correct') {
               onPhoneReceiveCorrect(msg.summary);
@@ -5273,6 +6143,161 @@
         setPhoneConnStatus('error', '連線失敗');
         document.getElementById('btn-phone-reconnect').classList.remove('hidden');
       }
+    }
+
+    function setPhonePartyPhasePill(kind, text) {
+      const el = document.getElementById('phone-party-phase-pill');
+      el.textContent = text;
+      if (kind === 'active') {
+        el.className = 'px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 font-black text-xs animate-pulse';
+      } else if (kind === 'solved') {
+        el.className = 'px-2.5 py-1 rounded-xl bg-blue-100 text-blue-800 font-black text-xs';
+      } else {
+        el.className = 'px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800 font-black text-xs';
+      }
+    }
+
+    function onPhonePartyRoundStart(msg) {
+      PHONE_PARTY.phase = 'active';
+      PHONE_PARTY.round = msg;
+      PHONE_PARTY.submitted = false;
+      PHONE_PARTY.holdTime = 0;
+      PHONE_PARTY.lastTickPct = 0;
+      hidePhoneCorrectBanner();
+
+      applyPhoneModeUI(msg.mode, msg.title, '🔥 計時開始！快轉動手機對準正確方向！');
+      setPhonePartyPhasePill('active', '🔥 計時作答中');
+
+      document.getElementById('phone-local-judge-box').classList.remove('hidden');
+      document.getElementById('phone-local-grip').classList.toggle('hidden', msg.mode !== 'grip');
+      document.getElementById('phone-local-palm').classList.toggle('hidden', msg.mode !== 'palm');
+      document.getElementById('phone-lock-bar').style.width = '0%';
+      document.getElementById('phone-lock-pct').textContent = '0%';
+      if (navigator.vibrate) navigator.vibrate(60);
+      playClickSound(680);
+    }
+
+    // 學生手機端 60fps 本地角度與鎖定進度判定引擎（完全不佔大屏頻寬！）
+    function phonePartyJudgeLoop(nowMs) {
+      requestAnimationFrame(phonePartyJudgeLoop);
+      const dt = PHONE_PARTY.lastFrameMs ? Math.min(0.05, (nowMs - PHONE_PARTY.lastFrameMs) / 1000) : 0.016;
+      PHONE_PARTY.lastFrameMs = nowMs;
+
+      if (!PHONE_PARTY.active || PHONE_PARTY.phase !== 'active' || PHONE_PARTY.submitted || !PHONE_PARTY.round) return;
+
+      const r = PHONE_PARTY.round;
+      const tol = r.toleranceDeg || 25;
+      const holdTarget = r.holdTargetSec || 0.6;
+      const q = PHONE_PARTY.currentQuat;
+      let aligned = false;
+
+      if (r.mode === 'grip') {
+        const curT = new THREE.Vector3(0, 1, 0).applyQuaternion(q).normalize();
+        const tgtT = new THREE.Vector3(...r.targetThumb).normalize();
+        const deg = THREE.MathUtils.radToDeg(curT.angleTo(tgtT));
+        aligned = deg <= tol;
+        const degEl = document.getElementById('phone-local-grip-deg');
+        degEl.textContent = aligned ? `✅ ${Math.round(deg)}°` : `${Math.round(deg)}°`;
+        degEl.className = aligned ? 'font-mono text-lg font-black text-emerald-600' : 'font-mono text-lg font-black text-blue-700';
+      } else {
+        const curI = new THREE.Vector3(1, 0, 0).applyQuaternion(q).normalize();
+        const curB = new THREE.Vector3(0, 1, 0).applyQuaternion(q).normalize();
+        const curF = new THREE.Vector3(0, 0, 1).applyQuaternion(q).normalize();
+        const angI = THREE.MathUtils.radToDeg(curI.angleTo(new THREE.Vector3(...r.targetI).normalize()));
+        const angB = THREE.MathUtils.radToDeg(curB.angleTo(new THREE.Vector3(...r.targetB).normalize()));
+        const angF = THREE.MathUtils.radToDeg(curF.angleTo(new THREE.Vector3(...r.targetF).normalize()));
+        const okI = angI <= tol, okB = angB <= tol, okF = angF <= tol;
+        aligned = okI && okB && okF;
+
+        const paint = (id, label, deg, ok) => {
+          const el = document.getElementById(id);
+          el.textContent = ok ? `${label} ✅` : `${label} ${Math.round(deg)}°`;
+          el.className = ok
+            ? 'py-1.5 rounded-xl bg-emerald-100 border-2 border-emerald-500 text-emerald-800 font-black'
+            : 'py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 font-bold';
+        };
+        paint('pl-I', 'I', angI, okI);
+        paint('pl-B', 'B', angB, okB);
+        paint('pl-F', 'F', angF, okF);
+      }
+
+      if (aligned) {
+        PHONE_PARTY.holdTime = Math.min(holdTarget, PHONE_PARTY.holdTime + dt);
+      } else {
+        PHONE_PARTY.holdTime = Math.max(0, PHONE_PARTY.holdTime - dt * 2.2);
+        PHONE_PARTY.lastTickPct = 0;
+      }
+
+      const ratio = Math.min(1, PHONE_PARTY.holdTime / holdTarget);
+      const pct = Math.round(ratio * 100);
+      document.getElementById('phone-lock-bar').style.width = `${pct}%`;
+      document.getElementById('phone-lock-pct').textContent = `${pct}%`;
+      document.getElementById('phone-lock-label').textContent = aligned ? '🎯 對準中！保持穩定...' : '轉動手機對準目標方向...';
+
+      if (pct >= PHONE_PARTY.lastTickPct + 33 && pct < 98) {
+        PHONE_PARTY.lastTickPct = pct;
+        playLockTickSound(ratio);
+      }
+
+      if (PHONE_PARTY.holdTime >= holdTarget) {
+        PHONE_PARTY.submitted = true;
+        PHONE_PARTY.phase = 'solved';
+        document.getElementById('phone-local-judge-box').classList.add('hidden');
+        if (APP.conn && APP.conn.open) {
+          try { APP.conn.send({ type: 'party_solved', roundId: r.roundId }); } catch (e) {}
+        }
+        // 先即時震動與綠色閃爍，接著不到 50ms 就會收到大屏回傳的確切名次！
+        triggerPhoneGreenFlash();
+        if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
+        playCorrectSound();
+        showPhonePartyRankBanner(null, null, PHONE_PARTY.totalScore, null);
+      }
+    }
+
+    function triggerPhoneGreenFlash() {
+      const fl = document.getElementById('phone-green-flash');
+      fl.classList.remove('hidden', 'flash-green');
+      void fl.offsetWidth;
+      fl.classList.add('flash-green');
+      setTimeout(() => fl.classList.add('hidden'), 680);
+    }
+
+    function showPhonePartyRankBanner(rank, points, totalScore, elapsedSec) {
+      document.getElementById('phone-correct-emoji').textContent = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : '🎉'));
+      document.getElementById('phone-correct-title').textContent = '正確！太棒了！';
+      const rBadge = document.getElementById('phone-rank-badge');
+      const sBadge = document.getElementById('phone-score-badge');
+      rBadge.classList.remove('hidden');
+      sBadge.classList.remove('hidden');
+
+      if (rank) {
+        rBadge.textContent = `${medalIcon(rank)} 本題第 ${rank} 名（${elapsedSec}s）`;
+        sBadge.textContent = `+${points} 分 ｜ 累計總分 ${totalScore} 分`;
+        document.getElementById('phone-correct-msg').textContent = '請看教室大屏即時排行榜，等待老師開啟下一題！';
+      } else {
+        rBadge.textContent = '計算本題名次中...';
+        sBadge.textContent = `累計總分 ${totalScore} 分`;
+        document.getElementById('phone-correct-msg').textContent = '已送出成績給大屏！';
+      }
+
+      document.getElementById('btn-phone-banner-next').classList.add('hidden');
+      document.getElementById('phone-correct-banner').classList.remove('hidden');
+    }
+
+    function showPhonePartyFinalBanner(finalRank, totalPlayers, totalScore, solvedCount) {
+      document.getElementById('phone-correct-emoji').textContent = finalRank <= 3 ? medalIcon(finalRank) : '🏆';
+      document.getElementById('phone-correct-title').textContent = '總成績結算！';
+      const rBadge = document.getElementById('phone-rank-badge');
+      const sBadge = document.getElementById('phone-score-badge');
+      rBadge.classList.remove('hidden');
+      sBadge.classList.remove('hidden');
+      rBadge.textContent = `最終排名：第 ${finalRank} / ${totalPlayers} 名`;
+      sBadge.textContent = `總分 ${totalScore} 分 ｜ 答對 ${solvedCount} 題`;
+      document.getElementById('phone-correct-msg').textContent = `👤 ${PHONE_PARTY.seatNo} 表現超棒！請抬頭看大屏頒獎台！`;
+      document.getElementById('btn-phone-banner-next').classList.add('hidden');
+      document.getElementById('phone-correct-banner').classList.remove('hidden');
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
+      playCorrectSound();
     }
 
     function reconnectPhoneToScreen() {
@@ -5338,7 +6363,6 @@
 
       APP.latestRawQuat.copy(qCurrent);
 
-      // 初次收到資料尚未手動按下歸零前，先做水平方位初對齊避免一開啟就背對
       if (!APP.phoneHasCalibrated) {
         const zVec = new THREE.Vector3(0, 0, 1).applyQuaternion(qCurrent);
         const initYaw = -Math.atan2(zVec.x, zVec.z);
@@ -5346,9 +6370,13 @@
         APP.phoneHasCalibrated = true;
       }
 
-      // 嚴格採用四元數相對歸零公式：q_rel = q_cal^{-1} * q_current
       const qRel = new THREE.Quaternion().multiplyQuaternions(APP.qCalInv, qCurrent).normalize();
-      sendQuatThrottled(qRel);
+      PHONE_PARTY.currentQuat.copy(qRel);
+
+      // 單人模式傳送 30Hz 四元數給大屏旋轉；多人大屏同樂模式於手機端本地判題不佔頻寬！
+      if (!PHONE_PARTY.active) {
+        sendQuatThrottled(qRel);
+      }
     }
 
     function calibratePhoneQuaternion() {
@@ -5357,20 +6385,20 @@
         showToast('手動滑桿姿態已歸零！', '🧭');
         return;
       }
-      // 記錄當下四元數之反元素 q_cal^{-1}，讓此刻直立面對自己的姿勢精準對應世界座標 (+X,+Y,+Z)
       APP.qCalInv.copy(APP.latestRawQuat).invert().normalize();
       APP.phoneHasCalibrated = true;
+      PHONE_PARTY.currentQuat.identity();
 
       if (navigator.vibrate) navigator.vibrate(50);
       showToast('已完成四元數相對歸零！', '🧭');
-      if (APP.conn && APP.conn.open) {
+      if (!PHONE_PARTY.active && APP.conn && APP.conn.open) {
         try { APP.conn.send({ type: 'calibrated' }); } catch (e) {}
       }
     }
 
     function sendQuatThrottled(quat) {
       const now = performance.now();
-      if (now - APP.lastSendMs < 33) return; // 節流約 30 Hz
+      if (now - APP.lastSendMs < 33) return;
       APP.lastSendMs = now;
       if (APP.conn && APP.conn.open) {
         try {
@@ -5413,7 +6441,10 @@
       const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(
         THREE.MathUtils.degToRad(p), THREE.MathUtils.degToRad(y), THREE.MathUtils.degToRad(r), 'YXZ'
       ));
-      sendQuatThrottled(q);
+      PHONE_PARTY.currentQuat.copy(q);
+      if (!PHONE_PARTY.active) {
+        sendQuatThrottled(q);
+      }
     }
 
     function resetPhoneFallback() {
@@ -5425,13 +6456,12 @@
 
     function onPhoneReceiveCorrect(summary) {
       if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
-      // 螢幕綠色閃爍特效
-      const fl = document.getElementById('phone-green-flash');
-      fl.classList.remove('hidden', 'flash-green');
-      void fl.offsetWidth;
-      fl.classList.add('flash-green');
-      setTimeout(() => fl.classList.add('hidden'), 680);
-
+      triggerPhoneGreenFlash();
+      document.getElementById('phone-correct-emoji').textContent = '🎉';
+      document.getElementById('phone-correct-title').textContent = '答對了！';
+      document.getElementById('phone-rank-badge').classList.add('hidden');
+      document.getElementById('phone-score-badge').classList.add('hidden');
+      document.getElementById('btn-phone-banner-next').classList.remove('hidden');
       document.getElementById('phone-correct-msg').textContent = summary || '方向完全正確！';
       document.getElementById('phone-correct-banner').classList.remove('hidden');
       playCorrectSound();
@@ -5589,6 +6619,7 @@
           closeQuestionEditor();
           closeDeckManager();
           closeQrModal();
+          closePodiumModal();
           toggleSettingsPopover(false);
           return;
         }
@@ -5626,11 +6657,12 @@
       const params = new URLSearchParams(window.location.search);
       const role = params.get('role');
       const room = params.get('room');
+      const isParty = params.get('party') === '1';
 
       if (role === 'phone') {
         APP.role = 'phone';
         document.getElementById('phone-view').classList.remove('hidden');
-        initPhoneView(room);
+        initPhoneView(room, isParty);
       } else {
         APP.role = 'screen';
         document.getElementById('screen-view').classList.remove('hidden');
