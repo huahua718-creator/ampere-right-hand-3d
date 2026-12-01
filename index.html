@@ -13,14 +13,21 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Three.js r128 -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
   <!-- PeerJS 1.5.4 (WebRTC DataChannel) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
   <!-- QRCode.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- Three.js 0.160.0 Importmap (支援程序化關節右手與 MediaPipe AI 手勢追蹤) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
 
   <script>
     tailwind.config = {
@@ -96,6 +103,14 @@
     }
     .flash-green {
       animation: greenFlash 0.65s ease-out forwards;
+    }
+
+    @keyframes pulseWarn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .animate-pulse-warn {
+      animation: pulseWarn 0.9s ease-in-out infinite;
     }
 
     #three-canvas-wrap,
@@ -196,21 +211,32 @@
             </button>
           </div>
 
-          <!-- 內建題庫子模式切換器 (👍 / 👋) -->
+          <!-- 內建題庫子模式切換器 (👍 / 👋 / 🖐️ 自由演示) -->
           <div id="builtin-submode-bar" class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200">
             <button id="btn-mode-grip" onclick="switchBuiltinMode('grip')"
-              class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 bg-blue-600 text-white shadow-xs">
+              class="px-2.5 sm:px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1 bg-blue-600 text-white shadow-xs">
               <span>👍</span><span>握拳定則</span>
             </button>
             <button id="btn-mode-palm" onclick="switchBuiltinMode('palm')"
-              class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+              class="px-2.5 sm:px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900">
               <span>👋</span><span>開掌受力</span>
+            </button>
+            <button id="btn-mode-free" onclick="switchBuiltinMode('free')"
+              class="px-2.5 sm:px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900" title="自由演示 3D 教具與鏡頭追蹤">
+              <span>🖐️</span><span>自由演示</span>
             </button>
           </div>
         </div>
 
         <!-- 右側工具列 -->
         <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <!-- 📷 本機前鏡頭手勢追蹤開關 -->
+          <button id="btn-local-cam" onclick="toggleLocalCamera()" title="開啟電腦／大屏前鏡頭追蹤右手手勢"
+            class="px-3 py-2 rounded-2xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-black text-xs sm:text-sm transition flex items-center gap-1.5 shadow-xs">
+            <span>📷</span>
+            <span id="lbl-local-cam">本機鏡頭</span>
+          </button>
+
           <!-- 🎉 大屏同樂（多人競賽）模式開關 -->
           <button id="btn-toggle-party" onclick="togglePartyMode()" title="開啟或關閉多人同樂即時排名模式"
             class="px-3 sm:px-3.5 py-2 rounded-2xl border-2 border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 font-black text-xs sm:text-sm transition flex items-center gap-1.5 shadow-xs">
@@ -287,6 +313,33 @@
             <span>0.3s（極速）</span><span>0.6s（預設）</span><span>1.5s（穩定）</span>
           </div>
         </div>
+        <!-- 📷 鏡頭手勢追蹤與防呆設定 -->
+        <div class="pt-3 border-t border-slate-100 flex flex-col gap-2">
+          <div class="text-xs font-extrabold text-slate-800">📷 鏡頭手勢追蹤設定</div>
+          <div>
+            <div class="text-[11px] font-bold text-slate-600 mb-1">視角校正（保持零手性反轉）</div>
+            <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <button id="btn-view-same" onclick="setCameraViewMode('same')" class="py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-white text-slate-900 shadow-xs transition">對準大屏同向</button>
+              <button id="btn-view-facing" onclick="setCameraViewMode('facing')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold text-slate-600 transition">面對學生直視</button>
+            </div>
+          </div>
+          <label class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-[#faf8f4] border border-[#e5e0d5] cursor-pointer">
+            <span class="text-xs font-bold text-slate-700">手勢自動切換握拳／開掌</span>
+            <input id="chk-auto-posture" type="checkbox" checked onchange="onCamSettingsChange()" class="w-4 h-4 accent-amber-600 rounded cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-[#faf8f4] border border-[#e5e0d5] cursor-pointer">
+            <span class="text-xs font-bold text-slate-700">6 軸微磁吸防抖 (22°)</span>
+            <input id="chk-snap-6axis" type="checkbox" checked onchange="onCamSettingsChange()" class="w-4 h-4 accent-blue-600 rounded cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-[#faf8f4] border border-[#e5e0d5] cursor-pointer">
+            <span class="text-xs font-bold text-slate-700">左手防呆警報</span>
+            <input id="chk-left-warn" type="checkbox" checked onchange="onCamSettingsChange()" class="w-4 h-4 accent-rose-600 rounded cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-[#faf8f4] border border-[#e5e0d5] cursor-pointer">
+            <span class="text-xs font-bold text-slate-700">反轉左右手判定 (相容鏡像)</span>
+            <input id="chk-invert-hand" type="checkbox" onchange="onCamSettingsChange()" class="w-4 h-4 accent-slate-700 rounded cursor-pointer" />
+          </label>
+        </div>
         <div class="pt-3 border-t border-slate-100">
           <div class="text-xs font-extrabold text-slate-700 mb-1.5">⌨️ 課堂快捷鍵</div>
           <div class="grid grid-cols-2 gap-1.5 text-[11px] font-semibold text-slate-600">
@@ -311,8 +364,59 @@
 
         <!-- [A] 內建題庫左側內容 -->
         <div id="builtin-left-content" class="flex flex-col gap-4 flex-1">
+          <!-- 自由演示教具卡（自由演示模式顯示） -->
+          <div id="free-demo-card" class="hidden bg-white rounded-3xl border border-[#e5e0d5] shadow-sm p-4 sm:p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-xl text-xs font-black bg-emerald-50 text-emerald-800 border border-emerald-200">🖐️ 自由演示・鏡頭追蹤</span>
+              <span id="free-posture-pill" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">👍 握拳比讚</span>
+            </div>
+            <h2 class="text-lg font-black text-slate-900 leading-snug">選擇 3D 物理教具與實時示範</h2>
+            <div class="flex flex-col gap-1.5">
+              <button data-free-rule="wire" onclick="selectFreeRule('wire', true)"
+                class="free-rule-btn flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 text-left transition bg-amber-50 border-amber-400 text-amber-950">
+                <div>
+                  <div class="text-sm font-extrabold">長直導線 (比讚 I → B)</div>
+                  <div class="text-[11px] opacity-80">大拇指電流 I・四指環繞磁場 B</div>
+                </div>
+                <span class="text-lg">👍</span>
+              </button>
+              <button data-free-rule="solenoid" onclick="selectFreeRule('solenoid', true)"
+                class="free-rule-btn flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 text-left transition bg-white border-[#e5e0d5] text-slate-700 hover:bg-slate-50">
+                <div>
+                  <div class="text-sm font-extrabold">螺線管／線圈 (比讚 I → B)</div>
+                  <div class="text-[11px] opacity-80">四指環繞電流 I・大拇指 N 極磁場 B</div>
+                </div>
+                <span class="text-lg">🌀</span>
+              </button>
+              <button data-free-rule="palm" onclick="selectFreeRule('palm', true)"
+                class="free-rule-btn flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 text-left transition bg-white border-[#e5e0d5] text-slate-700 hover:bg-slate-50">
+                <div>
+                  <div class="text-sm font-extrabold">右手開掌定則 (I × B → F)</div>
+                  <div class="text-[11px] opacity-80">大拇指 I・四指 B・掌心推出磁力 F</div>
+                </div>
+                <span class="text-lg">🖐️</span>
+              </button>
+            </div>
+            <!-- 黑板平面即時方向看板 -->
+            <div class="bg-[#faf8f4] rounded-2xl border border-[#e5e0d5] p-3 flex flex-col gap-1.5">
+              <div class="text-[11px] font-black text-slate-500">📋 黑板平面即時方向</div>
+              <div class="flex items-center justify-between bg-rose-50 border border-rose-200 rounded-xl px-3 py-1.5">
+                <span id="free-lbl-i" class="text-xs font-extrabold text-rose-900">電流 I (大拇指)</span>
+                <span id="free-val-i" class="text-sm font-black text-rose-700">→ 向右</span>
+              </div>
+              <div class="flex items-center justify-between bg-sky-50 border border-sky-200 rounded-xl px-3 py-1.5">
+                <span id="free-lbl-b" class="text-xs font-extrabold text-sky-900">磁場 B (四指)</span>
+                <span id="free-val-b" class="text-sm font-black text-sky-700">↻ 繞導線</span>
+              </div>
+              <div id="free-row-f" class="hidden items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5">
+                <span class="text-xs font-extrabold text-emerald-900">磁力 F (掌心)</span>
+                <span id="free-val-f" class="text-sm font-black text-emerald-700">⊙ 穿出黑板</span>
+              </div>
+            </div>
+          </div>
+
           <!-- 題目任務卡 -->
-          <div class="bg-white rounded-3xl border border-[#e5e0d5] shadow-sm p-4 sm:p-5 flex flex-col gap-3.5">
+          <div id="builtin-quiz-card" class="bg-white rounded-3xl border border-[#e5e0d5] shadow-sm p-4 sm:p-5 flex flex-col gap-3.5">
             <div class="flex items-center justify-between">
               <span id="q-category-badge" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-blue-50 text-blue-700 border border-blue-100">
                 載流長直導線
@@ -613,6 +717,31 @@
           <!-- Three.js 主畫布容器 -->
           <div id="three-canvas-wrap" class="relative flex-1 w-full h-full cursor-grab active:cursor-grabbing">
             <canvas id="confetti-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
+
+            <!-- ⚠️ 左手防呆警報橫幅 -->
+            <div id="left-hand-banner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-30 max-w-[92%] animate-pulse-warn pointer-events-none">
+              <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-rose-600 text-white shadow-xl border-2 border-rose-200">
+                <span class="text-xl">⚠️</span>
+                <div class="text-xs sm:text-sm font-black tracking-wide whitespace-nowrap">
+                  偵測到左手！請換「右手」比劃安培右手定則喔！
+                </div>
+              </div>
+            </div>
+
+            <!-- 📷 本機前鏡頭迷你骨架監控窗 -->
+            <div id="cam-mini-wrap" class="hidden absolute bottom-3 right-3 z-20 bg-white/95 backdrop-blur-md border-2 border-[#e5e0d5] rounded-2xl shadow-xl overflow-hidden w-[195px] sm:w-[230px]">
+              <div class="flex items-center justify-between px-2.5 py-1.5 bg-[#faf8f4] border-b border-[#e5e0d5]">
+                <span id="cam-mini-status" class="text-[11px] font-extrabold text-emerald-700 truncate">📷 追蹤啟動中...</span>
+                <button onclick="toggleCamMiniBody()" class="text-xs font-bold text-slate-500 hover:text-slate-900 px-1" title="折疊/展開預覽畫面">▾</button>
+              </div>
+              <div id="cam-mini-body" class="relative w-full aspect-[4/3] bg-stone-900">
+                <video id="local-video" class="hidden" playsinline autoplay muted></video>
+                <canvas id="local-skeleton-canvas" class="w-full h-full object-cover"></canvas>
+                <div id="cam-mini-badge" class="absolute bottom-1.5 left-1.5 right-1.5 px-2 py-0.5 rounded-lg bg-black/70 text-white text-[10px] font-bold text-center truncate">
+                  等待偵測手部...
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- 環形鎖定進度 HUD -->
@@ -853,6 +982,10 @@
             <div>
               <div class="text-[11px] font-bold text-slate-500 mb-1.5">快速六向姿勢預設</div>
               <div id="quick-presets-grid" class="grid grid-cols-3 gap-1.5"></div>
+              <button onclick="rollHandAroundThumb90()"
+                class="mt-2 w-full py-1.5 px-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-extrabold transition flex items-center justify-center gap-1">
+                <span>↻</span> 繞大拇指軸旋轉 90°
+              </button>
             </div>
 
             <button onclick="demoCorrectPose()"
@@ -1311,10 +1444,16 @@
             class="flex-1 bg-white border border-purple-200 rounded-xl px-3 py-2 font-black text-base text-center text-purple-900 focus:outline-none focus:ring-2 focus:ring-purple-500" />
         </div>
 
-        <button id="btn-phone-activate" onclick="activatePhoneController()"
-          class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:scale-[0.98] text-white font-black text-lg shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2">
-          <span>🚀</span> 授權陀螺儀並連線大屏
-        </button>
+        <div class="grid grid-cols-1 gap-2.5">
+          <button id="btn-phone-activate" onclick="activatePhoneController('gyro')"
+            class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:scale-[0.98] text-white font-black text-base sm:text-lg shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2">
+            <span>🧭</span> 授權陀螺儀並連線大屏
+          </button>
+          <button id="btn-phone-activate-cam" onclick="activatePhoneController('cam')"
+            class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.98] text-white font-black text-base sm:text-lg shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+            <span>📷</span> 用前鏡頭 AI 追蹤右手（免陀螺儀）
+          </button>
+        </div>
       </div>
 
       <!-- 步驟 2：連線後主控區（雙分頁：體感控制 / 教師拍題） -->
@@ -1378,8 +1517,20 @@
           </div>
         </div>
 
-        <!-- 分頁 A：體感控制 -->
+        <!-- 分頁 A：體感控制（支援「🧭 陀螺儀」與「📷 前鏡頭手勢追蹤」一鍵切換） -->
         <div id="phone-panel-sensor" class="flex flex-col gap-3.5">
+          <!-- 控制方式切換列 -->
+          <div class="grid grid-cols-2 gap-1.5 bg-[#eae5da] p-1 rounded-2xl border border-[#dcd6c8]">
+            <button id="btn-pinput-gyro" onclick="switchPhoneInputKind('gyro')"
+              class="py-2 rounded-xl text-xs sm:text-sm font-black bg-white text-blue-700 shadow-xs transition">
+              🧭 手機陀螺儀
+            </button>
+            <button id="btn-pinput-cam" onclick="switchPhoneInputKind('cam')"
+              class="py-2 rounded-xl text-xs sm:text-sm font-black text-slate-600 transition">
+              📷 前鏡頭 AI 追蹤
+            </button>
+          </div>
+
           <!-- 當前題目同步卡 -->
           <div class="bg-white rounded-3xl border border-[#e5e0d5] shadow-sm p-4">
             <div class="flex items-center justify-between mb-1">
@@ -1390,8 +1541,24 @@
             <div id="phone-q-sub" class="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">請先按下「一鍵歸零校準」</div>
           </div>
 
-          <!-- 核心：面對大屏・一鍵歸零校準按鈕 -->
-          <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl p-4 text-white shadow-lg shadow-blue-600/20">
+          <!-- 📷 手機前鏡頭 AI 手勢追蹤骨架監控盒 -->
+          <div id="phone-cam-box" class="hidden bg-slate-950 rounded-3xl border-2 border-emerald-400/70 shadow-md overflow-hidden flex flex-col">
+            <div class="relative aspect-[4/3] w-full bg-black flex items-center justify-center">
+              <video id="phone-cam-video" class="hidden" playsinline autoplay muted></video>
+              <canvas id="phone-cam-canvas" class="w-full h-full object-contain"></canvas>
+              <div id="phone-cam-badge" class="absolute top-2.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-stone-900/90 border border-stone-700 text-xs font-black text-emerald-400 whitespace-nowrap">
+                準備啟動前鏡頭...
+              </div>
+            </div>
+            <div class="p-2.5 bg-slate-900 flex flex-wrap items-center justify-between gap-1.5 text-xs">
+              <button id="btn-phone-cam-view" onclick="togglePhoneCamView()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-sky-300 font-bold border border-slate-700">視角：同向</button>
+              <button id="btn-phone-cam-snap" onclick="togglePhoneCamSnap()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-emerald-300 font-bold border border-slate-700">6軸磁吸：開</button>
+              <button id="btn-phone-cam-inv" onclick="togglePhoneCamInvert()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-amber-300 font-bold border border-slate-700">鏡像反轉：關</button>
+            </div>
+          </div>
+
+          <!-- 核心：面對大屏・一鍵歸零校準按鈕（陀螺儀模式顯示） -->
+          <div id="phone-cal-card" class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl p-4 text-white shadow-lg shadow-blue-600/20">
             <button onclick="calibratePhoneQuaternion()"
               class="w-full py-4 px-4 rounded-2xl bg-white text-blue-700 hover:bg-blue-50 active:scale-[0.98] font-black text-lg shadow-md transition flex items-center justify-center gap-2">
               <span>🧭</span> 面對大屏・一鍵歸零
@@ -1541,10 +1708,11 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 核心邏輯腳本                                                            -->
+  <!-- 核心邏輯腳本 (ES Module: Three.js 0.160.0 + MediaPipe HandLandmarker)  -->
   <!-- ===================================================================== -->
-  <script>
-    'use strict';
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     // =========================================================================
     // 1. 空間方向常數與內建題庫（嚴格右手座標系：+X右、+Y上、+Z射出⊙、-Z射入⊗）
@@ -2342,6 +2510,7 @@
 
       // 手機感測器狀態
       phoneActivated: false,
+      phoneInputKind: 'gyro',    // 'gyro' | 'cam'
       phoneFallback: false,
       phoneHasCalibrated: false,
       qCalInv: new THREE.Quaternion(), // 嚴格 q_rel = q_cal^{-1} * q_current
@@ -2349,6 +2518,18 @@
       lastSendMs: 0,
       sensorReceived: false,
       phonePhotoDataUrl: '',
+
+      // 📷 鏡頭手勢追蹤與自由演示狀態
+      freeRule: 'wire',          // 'wire' | 'solenoid' | 'palm'
+      palmBlend: 0,              // 0 = 握拳比讚, 1 = 五指開掌
+      camPosture: 'grip',        // 當前手部目標姿勢 ('grip' | 'palm')
+      localCamActive: false,
+      viewMode: 'same',          // 'same' | 'facing'
+      autoPosture: true,
+      snap6Axis: true,
+      leftHandWarn: true,
+      invertHandedness: false,
+      isLeftHandDetected: false,
     };
 
     // =========================================================================
@@ -2463,11 +2644,18 @@
     }
 
     // =========================================================================
-    // 5. Three.js 3D 主場景與共享手掌工廠（主舞台與編輯器預覽共用模型建立函式）
+    // 5. Three.js 3D 主場景與程序化關節右手工廠（整合新版動畫與物理教具）
     // =========================================================================
-    let scene, camera, renderer;
-    let handRootGroup;
-    let gripHandGroup, palmHandGroup;
+    let scene, camera, renderer, orbitControls;
+    let handRootGroup;         // 主右手群組（套用四元數旋轉）
+    let fingerJoints = [];     // 四指關節 [{ mcp, pip, dip }]
+    let thumbJoints = null;    // 大拇指關節 { cmc, mcp }
+    let gadgetWireGroup, gadgetSolenoidGroup, gadgetPalmGroup;
+    let handCueGripGroup = null;
+    let cueGripRefs = {};
+    let wireFlowArrows = [];
+    let solenoidFlowArrows = [];
+
     let scenarioGroup;
     let pureAxesGroup;
     let worldGuidesGroup;
@@ -2480,9 +2668,6 @@
     let palmWireMeshObj = null;
     let gripSolenoidBGroup = null;
     let gripWireRingsGroup = null;
-    let gripRefs = {};
-
-    let camSpherical = { theta: 0.14, phi: 1.42, radius: 7.4 };
 
     function makeTextSprite(text, bgColor = '#1e293b', textColor = '#ffffff', scale = 0.85, fontSize = 42) {
       const c = document.createElement('canvas');
@@ -2516,37 +2701,90 @@
       ctx.fillText(text, 140, 58);
 
       const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
       tex.needsUpdate = true;
       const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
       const sp = new THREE.Sprite(mat);
       sp.scale.set(scale * 2.25, scale * 0.9, 1);
-      sp.renderOrder = 20;
+      sp.renderOrder = 25;
       return sp;
     }
 
-    function createSolidArrow(length, colorHex, shaftRadius = 0.08, headLength = 0.34, headRadius = 0.2) {
+    function createSpriteBadge(text, bgColor, textColor = '#ffffff', size = 0.65) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 256, 256);
+
+      ctx.beginPath();
+      ctx.arc(128, 128, 108, 0, Math.PI * 2);
+      ctx.fillStyle = bgColor;
+      ctx.fill();
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.font = `900 ${text.length > 1 ? 92 : 126}px "Noto Sans TC", Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 128, 134);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(size, size, 1);
+      sprite.renderOrder = 30;
+      return sprite;
+    }
+
+    function createCuffTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 160;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(0, 0, 512, 160);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, 512, 18);
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '900 58px "Noto Sans TC", Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('R 右手', 128, 92);
+      ctx.fillText('R 右手', 384, 92);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createSolidArrow(length, colorHex, shaftRadius = 0.085, headLength = 0.42, headRadius = 0.21) {
       const group = new THREE.Group();
       const mat = new THREE.MeshStandardMaterial({
         color: colorHex,
-        roughness: 0.3,
-        metalness: 0.1,
+        roughness: 0.28,
+        metalness: 0.14,
         emissive: colorHex,
-        emissiveIntensity: 0.16,
+        emissiveIntensity: 0.14,
       });
-      const shaftLen = Math.max(0.05, length - headLength);
+      const shaftLen = Math.max(0.08, length - headLength);
       const shaft = new THREE.Mesh(new THREE.CylinderGeometry(shaftRadius, shaftRadius, shaftLen, 20), mat);
-      shaft.position.y = shaftLen / 2;
+      shaft.position.y = shaftLen * 0.5;
       group.add(shaft);
 
-      const head = new THREE.Mesh(new THREE.ConeGeometry(headRadius, headLength, 24), mat);
-      head.position.y = shaftLen + headLength / 2;
+      const head = new THREE.Mesh(new THREE.ConeGeometry(headRadius, headLength, 22), mat);
+      head.position.y = shaftLen + headLength * 0.5;
       group.add(head);
 
       group.userData.mat = mat;
       return group;
     }
 
-    function createCurvedRingArrow(radius, arcRad, startAngle, colorHex, tubeRadius = 0.065) {
+    function createCurvedRingArrow(radius, arcRad, startAngle, colorHex, tubeRadius = 0.062) {
       const group = new THREE.Group();
       const mat = new THREE.MeshStandardMaterial({
         color: colorHex,
@@ -2578,236 +2816,304 @@
       return group;
     }
 
-    function createHandMaterials() {
-      const skin = new THREE.MeshStandardMaterial({ color: 0xf4c29f, roughness: 0.5, metalness: 0.04 });
-      const palmSkin = new THREE.MeshStandardMaterial({ color: 0xf8d2b6, roughness: 0.56, metalness: 0.02 });
-      const nail = new THREE.MeshStandardMaterial({ color: 0xffe9dc, roughness: 0.3, metalness: 0.05 });
-      const cuff = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.45, metalness: 0.08 });
-      const cuffTrim = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.05 });
-      [skin, palmSkin, nail, cuff, cuffTrim].forEach((m) => { m.userData.isHandBody = true; });
-      return { skin, palmSkin, nail, cuff, cuffTrim };
-    }
+    /**
+     * 建立嚴格右手座標系之程序化 3D 關節右手
+     * 局部座標定義：+X = 大拇指、+Y = 四指伸直、+Z = 掌心法向 ((+X)×(+Y)=(+Z))
+     * 支援即時四指平滑彎曲（grip ↔ palm），並附上「R 右手」袖口與實體指甲
+     */
+    function buildJointedHandCore(withCuffTex = true) {
+      const grp = new THREE.Group();
 
-    // 👍 3D 右手握拳模型 (+Y = 大拇指，四指沿 +Y 右手逆時針捲曲)
-    function createThumbsUpHand(withLabels = true, outRefs = null) {
-      const group = new THREE.Group();
-      const m = createHandMaterials();
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c29b, roughness: 0.52, metalness: 0.04 });
+      const palmLineMat = new THREE.MeshStandardMaterial({ color: 0xd99b72, roughness: 0.7 });
+      const nailMat = new THREE.MeshStandardMaterial({ color: 0xfce7dc, roughness: 0.22, metalness: 0.05 });
+      const cuffMat = withCuffTex
+        ? new THREE.MeshStandardMaterial({ map: createCuffTexture(), roughness: 0.65 })
+        : new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 });
+      [skinMat, palmLineMat, nailMat, cuffMat].forEach((m) => { m.userData.isHandBody = true; });
 
-      const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.72, 24), m.skin);
-      wrist.position.set(0.18, -1.25, -0.05);
-      wrist.rotation.z = 0.08;
-      group.add(wrist);
+      // 1. 手掌主體
+      const palmMesh = new THREE.Mesh(new THREE.BoxGeometry(1.52, 1.56, 0.46), skinMat);
+      grp.add(palmMesh);
 
-      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.49, 0.53, 0.42, 24), m.cuff);
-      cuff.position.set(0.21, -1.62, -0.05);
-      cuff.rotation.z = 0.08;
-      group.add(cuff);
+      const sideCapGeo = new THREE.CapsuleGeometry(0.23, 1.15, 8, 14);
+      const leftEdge = new THREE.Mesh(sideCapGeo, skinMat);
+      leftEdge.position.set(-0.74, 0, 0);
+      const rightEdge = new THREE.Mesh(sideCapGeo, skinMat);
+      rightEdge.position.set(0.74, 0, 0);
+      grp.add(leftEdge, rightEdge);
 
-      const trim = new THREE.Mesh(new THREE.TorusGeometry(0.49, 0.045, 12, 28), m.cuffTrim);
-      trim.position.set(0.19, -1.42, -0.05);
-      trim.rotation.x = Math.PI / 2;
-      group.add(trim);
+      const thenar = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 16), skinMat);
+      thenar.scale.set(0.9, 1.25, 0.65);
+      thenar.position.set(0.42, -0.25, 0.14);
+      grp.add(thenar);
 
-      const palmRound = new THREE.Mesh(new THREE.SphereGeometry(0.66, 24, 20), m.skin);
-      palmRound.scale.set(0.95, 1.12, 0.78);
-      palmRound.position.set(0.15, -0.18, -0.12);
-      group.add(palmRound);
+      const crease = new THREE.Mesh(new THREE.CapsuleGeometry(0.025, 0.95, 4, 8), palmLineMat);
+      crease.rotation.z = Math.PI / 2 + 0.15;
+      crease.position.set(-0.05, 0.22, 0.235);
+      grp.add(crease);
 
-      const thenar = new THREE.Mesh(new THREE.SphereGeometry(0.44, 20, 18), m.palmSkin);
-      thenar.scale.set(0.85, 1.15, 0.9);
-      thenar.position.set(0.32, 0.15, 0.25);
-      group.add(thenar);
+      // 2. 手腕與「R 右手」袖口
+      const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.62, 0.58, 22), skinMat);
+      wrist.position.set(0, -0.98, 0);
+      grp.add(wrist);
 
-      // 豎起的大拇指 (+Y)
-      const thumbBase = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.25, 0.78, 20), m.skin);
-      thumbBase.position.set(0.16, 0.78, 0.16);
-      group.add(thumbBase);
+      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.72, 0.72, 26), cuffMat);
+      cuff.position.set(0, -1.48, 0);
+      grp.add(cuff);
 
-      const thumbJoint = new THREE.Mesh(new THREE.SphereGeometry(0.215, 18, 16), m.skin);
-      thumbJoint.position.set(0.16, 1.16, 0.16);
-      group.add(thumbJoint);
-
-      const thumbTip = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.205, 0.62, 20), m.skin);
-      thumbTip.position.set(0.16, 1.46, 0.16);
-      group.add(thumbTip);
-
-      const thumbCap = new THREE.Mesh(new THREE.SphereGeometry(0.18, 18, 16), m.skin);
-      thumbCap.position.set(0.16, 1.77, 0.16);
-      group.add(thumbCap);
-
-      const thumbNail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, 0.06), m.nail);
-      thumbNail.position.set(0.28, 1.62, 0.16);
-      thumbNail.rotation.y = Math.PI / 2;
-      group.add(thumbNail);
-
-      // 四根捲曲手指
-      const fingerYs = [0.34, 0.0, -0.34, -0.66];
-      const fingerRadii = [0.165, 0.17, 0.16, 0.14];
-      fingerYs.forEach((fy, idx) => {
-        const r = fingerRadii[idx];
-        const fGroup = new THREE.Group();
-        fGroup.position.y = fy;
-        const arcPts = [
-          new THREE.Vector3(0.55, 0, -0.35),
-          new THREE.Vector3(0.05, 0, -0.64),
-          new THREE.Vector3(-0.56, 0, -0.32),
-          new THREE.Vector3(-0.58, 0, 0.26),
-          new THREE.Vector3(-0.14, 0, 0.56),
-          new THREE.Vector3(0.18, 0, 0.36),
-        ];
-        const fCurve = new THREE.CatmullRomCurve3(arcPts);
-        fGroup.add(new THREE.Mesh(new THREE.TubeGeometry(fCurve, 26, r, 14, false), m.skin));
-        const tipSphere = new THREE.Mesh(new THREE.SphereGeometry(r * 0.96, 14, 12), m.skin);
-        tipSphere.position.copy(arcPts[arcPts.length - 1]);
-        fGroup.add(tipSphere);
-        const knuckle = new THREE.Mesh(new THREE.SphereGeometry(r * 1.08, 12, 12), m.skin);
-        knuckle.position.set(-0.56, 0, 0.02);
-        fGroup.add(knuckle);
-        const nail = new THREE.Mesh(new THREE.BoxGeometry(0.16, r * 1.05, 0.05), m.nail);
-        nail.position.set(-0.14, 0, 0.56 + r * 0.72);
-        fGroup.add(nail);
-        group.add(fGroup);
-      });
-
-      const thumbArrow = createSolidArrow(1.55, 0xea580c, 0.095, 0.42, 0.24);
-      thumbArrow.position.set(0.16, 1.88, 0.16);
-      group.add(thumbArrow);
-
-      const curlGroup = new THREE.Group();
-      const arc1 = createCurvedRingArrow(1.25, Math.PI * 0.78, -0.35, 0x2563eb, 0.068);
-      arc1.position.y = 0.08;
-      const arc2 = createCurvedRingArrow(1.25, Math.PI * 0.78, Math.PI - 0.35, 0x2563eb, 0.068);
-      arc2.position.y = -0.26;
-      curlGroup.add(arc1, arc2);
-      group.add(curlGroup);
-
-      let thumbLabel = null, curlLabel = null;
-      if (withLabels) {
-        thumbLabel = makeTextSprite('👍 I 電流', '#ea580c', '#ffffff', 0.62, 38);
-        thumbLabel.position.set(0.16, 3.68, 0.16);
-        group.add(thumbLabel);
-
-        curlLabel = makeTextSprite('B 磁場環繞', '#2563eb', '#ffffff', 0.56, 36);
-        curlLabel.position.set(-1.55, -0.08, 0.65);
-        group.add(curlLabel);
-      }
-
-      if (outRefs) {
-        outRefs.thumbArrow = thumbArrow;
-        outRefs.curlGroup = curlGroup;
-        outRefs.thumbLabel = thumbLabel;
-        outRefs.curlLabel = curlLabel;
-      }
-      return group;
-    }
-
-    // 👋 3D 右手開掌模型 (+X = 大拇指 I, +Y = 四指 B, +Z = 掌心 F)
-    function createOpenPalmHand(withLabels = true) {
-      const group = new THREE.Group();
-      const m = createHandMaterials();
-
-      const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.44, 0.72, 24), m.skin);
-      wrist.position.set(0, -1.48, 0);
-      group.add(wrist);
-
-      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.52, 0.42, 24), m.cuff);
-      cuff.position.set(0, -1.86, 0);
-      group.add(cuff);
-
-      const trim = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.045, 12, 28), m.cuffTrim);
-      trim.position.set(0, -1.66, 0);
-      trim.rotation.x = Math.PI / 2;
-      group.add(trim);
-
-      const palmCore = new THREE.Mesh(new THREE.BoxGeometry(1.36, 1.32, 0.32), m.skin);
-      palmCore.position.set(0, -0.45, 0);
-      group.add(palmCore);
-
-      const palmPad = new THREE.Mesh(new THREE.BoxGeometry(1.16, 1.08, 0.08), m.palmSkin);
-      palmPad.position.set(0, -0.45, 0.16);
-      group.add(palmPad);
-
-      const sideL = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.32, 16), m.skin);
-      sideL.position.set(-0.68, -0.45, 0);
-      const sideR = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.32, 16), m.skin);
-      sideR.position.set(0.68, -0.45, 0);
-      group.add(sideL, sideR);
-
-      const palmCenterRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.24, 0.035, 12, 24),
-        new THREE.MeshStandardMaterial({ color: 0x059669, emissive: 0x059669, emissiveIntensity: 0.25 })
-      );
-      palmCenterRing.position.set(0, -0.36, 0.21);
-      group.add(palmCenterRing);
-
-      const fingersSpec = [
-        { x:  0.48, len: 1.36, r: 0.135 },
-        { x:  0.16, len: 1.50, r: 0.140 },
-        { x: -0.16, len: 1.38, r: 0.132 },
-        { x: -0.47, len: 1.12, r: 0.118 },
+      // 3. 四指（食指 +X 側，小指 -X 側；rotation.x > 0 向 +Z 掌心捲曲）
+      const fingerSpecs = [
+        { x:  0.54, y: 0.76, r: 0.175, l1: 0.66, l2: 0.48, l3: 0.36 },
+        { x:  0.18, y: 0.80, r: 0.180, l1: 0.74, l2: 0.52, l3: 0.38 },
+        { x: -0.18, y: 0.76, r: 0.170, l1: 0.68, l2: 0.48, l3: 0.36 },
+        { x: -0.54, y: 0.68, r: 0.150, l1: 0.54, l2: 0.38, l3: 0.30 },
       ];
-      fingersSpec.forEach((f) => {
-        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(f.r * 0.88, f.r, f.len, 18), m.skin);
-        cyl.position.set(f.x, 0.2 + f.len / 2, 0);
-        group.add(cyl);
-        const tip = new THREE.Mesh(new THREE.SphereGeometry(f.r * 0.88, 16, 14), m.skin);
-        tip.position.set(f.x, 0.2 + f.len, 0);
-        group.add(tip);
-        const knuckle = new THREE.Mesh(new THREE.SphereGeometry(f.r * 1.05, 14, 12), m.skin);
-        knuckle.position.set(f.x, 0.2, -0.04);
-        group.add(knuckle);
-        const nail = new THREE.Mesh(new THREE.BoxGeometry(f.r * 1.1, 0.22, 0.04), m.nail);
-        nail.position.set(f.x, 0.2 + f.len - 0.14, -f.r * 0.86);
-        group.add(nail);
-      });
+      const joints = [];
+      for (const spec of fingerSpecs) {
+        const mcp = new THREE.Group();
+        mcp.position.set(spec.x, spec.y, 0);
 
-      const thumbWeb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 16), m.palmSkin);
-      thumbWeb.position.set(0.68, -0.58, 0.06);
-      group.add(thumbWeb);
+        const seg1 = new THREE.Mesh(new THREE.CapsuleGeometry(spec.r, spec.l1 - spec.r, 8, 14), skinMat);
+        seg1.position.y = spec.l1 * 0.5;
+        mcp.add(seg1);
 
-      const thumbCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.175, 1.12, 18), m.skin);
-      thumbCyl.rotation.z = -Math.PI / 2;
-      thumbCyl.position.set(1.22, -0.46, 0.04);
-      group.add(thumbCyl);
+        const pip = new THREE.Group();
+        pip.position.y = spec.l1;
+        const seg2 = new THREE.Mesh(new THREE.CapsuleGeometry(spec.r * 0.92, spec.l2 - spec.r * 0.8, 8, 14), skinMat);
+        seg2.position.y = spec.l2 * 0.5;
+        pip.add(seg2);
 
-      const thumbTip = new THREE.Mesh(new THREE.SphereGeometry(0.145, 16, 14), m.skin);
-      thumbTip.position.set(1.78, -0.46, 0.04);
-      group.add(thumbTip);
+        const dip = new THREE.Group();
+        dip.position.y = spec.l2;
+        const seg3 = new THREE.Mesh(new THREE.CapsuleGeometry(spec.r * 0.84, spec.l3 - spec.r * 0.7, 8, 14), skinMat);
+        seg3.position.y = spec.l3 * 0.5;
+        dip.add(seg3);
 
-      const thumbNail = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.15, 0.04), m.nail);
-      thumbNail.position.set(1.66, -0.46, -0.1);
-      group.add(thumbNail);
+        const nail = new THREE.Mesh(new THREE.BoxGeometry(spec.r * 1.15, spec.l3 * 0.55, 0.04), nailMat);
+        nail.position.set(0, spec.l3 * 0.62, -spec.r * 0.82);
+        dip.add(nail);
 
-      // 統一三色物理向量箭頭：I 紅橘 (#ea580c)、B 藍 (#2563eb)、F 翠綠 (#059669)
-      const arrowI = createSolidArrow(1.45, 0xea580c, 0.085, 0.36, 0.21);
-      arrowI.rotation.z = -Math.PI / 2;
-      arrowI.position.set(1.85, -0.46, 0.04);
-      group.add(arrowI);
-
-      const arrowB = createSolidArrow(1.45, 0x2563eb, 0.085, 0.36, 0.21);
-      arrowB.position.set(0.08, 1.76, 0);
-      group.add(arrowB);
-
-      const arrowF = createSolidArrow(1.65, 0x059669, 0.095, 0.4, 0.24);
-      arrowF.rotation.x = Math.PI / 2;
-      arrowF.position.set(0, -0.36, 0.25);
-      group.add(arrowF);
-
-      if (withLabels) {
-        const labelI = makeTextSprite('I 電流', '#ea580c', '#ffffff', 0.56, 38);
-        labelI.position.set(3.52, -0.46, 0.04);
-        group.add(labelI);
-
-        const labelB = makeTextSprite('B 磁場', '#2563eb', '#ffffff', 0.56, 38);
-        labelB.position.set(0.08, 3.44, 0);
-        group.add(labelB);
-
-        const labelF = makeTextSprite('F 磁力', '#059669', '#ffffff', 0.58, 38);
-        labelF.position.set(0, -0.36, 2.24);
-        group.add(labelF);
+        pip.add(dip);
+        mcp.add(pip);
+        grp.add(mcp);
+        joints.push({ mcp, pip, dip });
       }
 
-      return group;
+      // 4. 大拇指（沿 +X 伸直）
+      const cmc = new THREE.Group();
+      cmc.position.set(0.76, -0.18, 0.12);
+
+      const tSeg1 = new THREE.Mesh(new THREE.CapsuleGeometry(0.21, 0.42, 8, 14), skinMat);
+      tSeg1.rotation.z = -Math.PI / 2;
+      tSeg1.position.x = 0.30;
+      cmc.add(tSeg1);
+
+      const tMcp = new THREE.Group();
+      tMcp.position.x = 0.62;
+      const tSeg2 = new THREE.Mesh(new THREE.CapsuleGeometry(0.19, 0.40, 8, 14), skinMat);
+      tSeg2.rotation.z = -Math.PI / 2;
+      tSeg2.position.x = 0.28;
+      tMcp.add(tSeg2);
+
+      const tNail = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.045), nailMat);
+      tNail.position.set(0.42, 0.04, -0.185);
+      tMcp.add(tNail);
+
+      cmc.add(tMcp);
+      grp.add(cmc);
+
+      return { group: grp, fingerJoints: joints, thumbJoints: { cmc, mcp: tMcp } };
+    }
+
+    /**
+     * 建構主手勢群組與 3 套立體物理教具（長直導線 / 螺線管 / 右手開掌）+ 輕量方向提示箭頭
+     */
+    function buildProceduralRightHand() {
+      const built = buildJointedHandCore(true);
+      handRootGroup = built.group;
+      fingerJoints = built.fingerJoints;
+      thumbJoints = built.thumbJoints;
+
+      const gripCenterY = 0.25;
+      const gripCenterZ = 0.62;
+
+      // ---------- 1. 長直導線教具（自由演示用：銅導線 + I + 流動藍環 B） ----------
+      gadgetWireGroup = new THREE.Group();
+      const wireRod = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.13, 0.13, 5.2, 24),
+        new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.68, roughness: 0.26 })
+      );
+      wireRod.rotation.z = -Math.PI / 2;
+      wireRod.position.set(0.35, gripCenterY, gripCenterZ);
+      gadgetWireGroup.add(wireRod);
+
+      const arrowI = createSolidArrow(1.55, 0xe11d48, 0.11, 0.48, 0.26);
+      arrowI.rotation.z = -Math.PI / 2;
+      arrowI.position.set(1.65, gripCenterY, gripCenterZ);
+      gadgetWireGroup.add(arrowI);
+
+      const badgeI = createSpriteBadge('I', '#e11d48', '#ffffff', 0.68);
+      badgeI.position.set(3.45, gripCenterY + 0.35, gripCenterZ);
+      gadgetWireGroup.add(badgeI);
+
+      wireFlowArrows = [];
+      const ringRadii = [1.15, 1.65, 2.15];
+      const ringXOffsets = [-0.55, 0.25, 1.05];
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.68 });
+      const coneGeo = new THREE.ConeGeometry(0.13, 0.34, 12);
+      const coneMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.25 });
+
+      ringRadii.forEach((R, idx) => {
+        const rx = ringXOffsets[idx];
+        const torus = new THREE.Mesh(new THREE.TorusGeometry(R, 0.032, 12, 64), ringMat);
+        torus.rotation.y = Math.PI / 2;
+        torus.position.set(rx, gripCenterY, gripCenterZ);
+        gadgetWireGroup.add(torus);
+        for (let k = 0; k < 3; k++) {
+          const cone = new THREE.Mesh(coneGeo, coneMat);
+          gadgetWireGroup.add(cone);
+          wireFlowArrows.push({ mesh: cone, x: rx, cy: gripCenterY, cz: gripCenterZ, R, baseAngle: (k / 3) * Math.PI * 2 });
+        }
+      });
+      const badgeBWire = createSpriteBadge('B', '#0284c7', '#ffffff', 0.64);
+      badgeBWire.position.set(0.25, gripCenterY + 2.35, gripCenterZ);
+      gadgetWireGroup.add(badgeBWire);
+      handRootGroup.add(gadgetWireGroup);
+
+      // ---------- 2. 螺線管／線圈教具（自由演示用：螺旋銅線 + 流動電流 I + N/S 磁場 B） ----------
+      gadgetSolenoidGroup = new THREE.Group();
+      const helixPts = [];
+      const turns = 6, solLen = 3.2, solR = 0.88;
+      for (let i = 0; i <= 150; i++) {
+        const t = i / 150;
+        const x = -solLen / 2 + t * solLen + 0.1;
+        const th = t * turns * Math.PI * 2;
+        helixPts.push(new THREE.Vector3(x, gripCenterY + solR * Math.cos(th), gripCenterZ + solR * Math.sin(th)));
+      }
+      const helixCurve = new THREE.CatmullRomCurve3(helixPts);
+      gadgetSolenoidGroup.add(new THREE.Mesh(
+        new THREE.TubeGeometry(helixCurve, 140, 0.068, 10, false),
+        new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.65, roughness: 0.25, transparent: true, opacity: 0.88 })
+      ));
+
+      solenoidFlowArrows = [];
+      const curConeGeo = new THREE.ConeGeometry(0.12, 0.30, 12);
+      const curConeMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, emissive: 0xbe123c, emissiveIntensity: 0.3 });
+      for (let k = 0; k < 10; k++) {
+        const cone = new THREE.Mesh(curConeGeo, curConeMat);
+        gadgetSolenoidGroup.add(cone);
+        solenoidFlowArrows.push({ mesh: cone, curve: helixCurve, offset: k / 10 });
+      }
+
+      const arrowBSol = createSolidArrow(4.5, 0x0284c7, 0.12, 0.56, 0.30);
+      arrowBSol.rotation.z = -Math.PI / 2;
+      arrowBSol.position.set(-1.7, gripCenterY, gripCenterZ);
+      gadgetSolenoidGroup.add(arrowBSol);
+
+      const badgeN = createSpriteBadge('N', '#dc2626', '#ffffff', 0.78);
+      badgeN.position.set(2.95, gripCenterY + 0.45, gripCenterZ);
+      const badgeS = createSpriteBadge('S', '#2563eb', '#ffffff', 0.78);
+      badgeS.position.set(-2.25, gripCenterY + 0.45, gripCenterZ);
+      const badgeISol = createSpriteBadge('I', '#e11d48', '#ffffff', 0.58);
+      badgeISol.position.set(0.1, gripCenterY + solR + 0.45, gripCenterZ);
+      gadgetSolenoidGroup.add(badgeN, badgeS, badgeISol);
+      handRootGroup.add(gadgetSolenoidGroup);
+
+      // ---------- 3. 右手開掌三色正交向量教具（I +X / B +Y / F +Z + 90°直角框） ----------
+      gadgetPalmGroup = new THREE.Group();
+      const palmI = createSolidArrow(2.3, 0xea580c, 0.095, 0.44, 0.23);
+      palmI.rotation.z = -Math.PI / 2;
+      palmI.position.set(1.2, -0.18, 0.12);
+      gadgetPalmGroup.add(palmI);
+
+      const badgePalmI = makeTextSprite('I 電流', '#ea580c', '#ffffff', 0.56, 38);
+      badgePalmI.position.set(3.85, -0.18, 0.12);
+      gadgetPalmGroup.add(badgePalmI);
+
+      [-0.42, 0.0, 0.42].forEach((ox) => {
+        const palmB = createSolidArrow(2.0, 0x2563eb, 0.075, 0.38, 0.19);
+        palmB.position.set(ox, 1.35, 0.15);
+        gadgetPalmGroup.add(palmB);
+      });
+      const badgePalmB = makeTextSprite('B 磁場', '#2563eb', '#ffffff', 0.56, 38);
+      badgePalmB.position.set(0, 3.65, 0.15);
+      gadgetPalmGroup.add(badgePalmB);
+
+      const palmF = createSolidArrow(2.3, 0x059669, 0.11, 0.46, 0.25);
+      palmF.rotation.x = Math.PI / 2;
+      palmF.position.set(0, 0.15, 0.28);
+      gadgetPalmGroup.add(palmF);
+
+      const badgePalmF = makeTextSprite('F 磁力', '#059669', '#ffffff', 0.58, 38);
+      badgePalmF.position.set(0, 0.15, 2.92);
+      gadgetPalmGroup.add(badgePalmF);
+
+      const orthoMat = new THREE.LineBasicMaterial({ color: 0x475569 });
+      const mkRightAngle = (p1, p2, p3) => new THREE.Line(new THREE.BufferGeometry().setFromPoints([p1, p2, p3]), orthoMat);
+      const s = 0.42;
+      gadgetPalmGroup.add(
+        mkRightAngle(new THREE.Vector3(s, 0.15, 0.28), new THREE.Vector3(s, 0.15 + s, 0.28), new THREE.Vector3(0, 0.15 + s, 0.28)),
+        mkRightAngle(new THREE.Vector3(0, 0.15 + s, 0.28), new THREE.Vector3(0, 0.15 + s, 0.28 + s), new THREE.Vector3(0, 0.15, 0.28 + s)),
+        mkRightAngle(new THREE.Vector3(s, 0.15, 0.28), new THREE.Vector3(s, 0.15, 0.28 + s), new THREE.Vector3(0, 0.15, 0.28 + s))
+      );
+      handRootGroup.add(gadgetPalmGroup);
+
+      // ---------- 4. 握拳模式輕量方向提示（2D 混合 / 紙本 / 題庫未答對時不遮擋背景） ----------
+      handCueGripGroup = new THREE.Group();
+      const cueThumbArr = createSolidArrow(1.55, 0xea580c, 0.09, 0.40, 0.22);
+      cueThumbArr.rotation.z = -Math.PI / 2;
+      cueThumbArr.position.set(1.65, -0.18, 0.12);
+      handCueGripGroup.add(cueThumbArr);
+
+      // 繞 +X 軸右手環繞弧形箭頭（YZ 平面逆時針 +Y -> +Z -> -Y -> -Z）
+      const cueRingGroup = new THREE.Group();
+      cueRingGroup.position.set(0.1, gripCenterY, gripCenterZ);
+      const makeYzArc = (startTh) => {
+        const g = new THREE.Group();
+        const mat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.28, emissive: 0x2563eb, emissiveIntensity: 0.2 });
+        const R = 1.28, arc = Math.PI * 0.72, segs = 24;
+        const pts = [];
+        for (let i = 0; i <= segs; i++) {
+          const th = startTh + (arc * i) / segs;
+          pts.push(new THREE.Vector3(0, R * Math.cos(th), R * Math.sin(th)));
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.055, 10, false), mat));
+        const endTh = startTh + arc;
+        const tip = new THREE.Vector3(0, R * Math.cos(endTh), R * Math.sin(endTh));
+        const tan = new THREE.Vector3(0, -Math.sin(endTh), Math.cos(endTh)).normalize();
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.34, 16), mat);
+        cone.position.copy(tip);
+        cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan);
+        g.add(cone);
+        g.userData.mat = mat;
+        return g;
+      };
+      const arcA = makeYzArc(-0.3);
+      const arcB = makeYzArc(Math.PI - 0.3);
+      cueRingGroup.add(arcA, arcB);
+      handCueGripGroup.add(cueRingGroup);
+
+      cueGripRefs = { thumbArrow: cueThumbArr, curlGroup: cueRingGroup, thumbLabel: null, curlLabel: null };
+      handRootGroup.add(handCueGripGroup);
+
+      scene.add(handRootGroup);
+    }
+
+    function updateGadgetVisibility() {
+      if (!gadgetWireGroup || !gadgetSolenoidGroup || !gadgetPalmGroup || !handCueGripGroup) return;
+      if (APP.section === 'builtin' && APP.builtinMode === 'free') {
+        gadgetWireGroup.visible = (APP.freeRule === 'wire');
+        gadgetSolenoidGroup.visible = (APP.freeRule === 'solenoid');
+        gadgetPalmGroup.visible = (APP.freeRule === 'palm');
+        handCueGripGroup.visible = false;
+      } else {
+        gadgetWireGroup.visible = false;
+        gadgetSolenoidGroup.visible = false;
+        gadgetPalmGroup.visible = (APP.activeHandMode === 'palm');
+        handCueGripGroup.visible = (APP.activeHandMode === 'grip');
+      }
     }
 
     // 內建 3D 模式背景參考輔助
@@ -2894,7 +3200,7 @@
       ctx.fillRect(0, 0, 1360, 760);
 
       bg2DTexture = new THREE.CanvasTexture(bg2DCanvas);
-      bg2DTexture.encoding = THREE.sRGBEncoding;
+      bg2DTexture.colorSpace = THREE.SRGBColorSpace;
       bg2DTexture.minFilter = THREE.LinearFilter;
       bg2DTexture.magFilter = THREE.LinearFilter;
       if (renderer && renderer.capabilities) {
@@ -3005,9 +3311,8 @@
     // 切換 3D 右手半透明透視模式（2D 混合模式預設開啟，方便同時看清 3D 手勢與背後 2D 圖形！）
     function setGhostHandMode(enabled) {
       ghostHandEnabled = Boolean(enabled);
-      const applyGroup = (grp) => {
-        if (!grp) return;
-        grp.traverse((obj) => {
+      if (handRootGroup) {
+        handRootGroup.traverse((obj) => {
           if (obj.isMesh && obj.material && obj.material.userData && obj.material.userData.isHandBody) {
             obj.material.transparent = ghostHandEnabled;
             obj.material.opacity = ghostHandEnabled ? 0.66 : 1.0;
@@ -3015,9 +3320,7 @@
             obj.renderOrder = ghostHandEnabled ? 6 : 2;
           }
         });
-      };
-      applyGroup(gripHandGroup);
-      applyGroup(palmHandGroup);
+      }
 
       const btn = document.getElementById('btn-toggle-ghost');
       if (btn) {
@@ -3041,24 +3344,34 @@
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0xf3f1eb);
 
-      camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
-      updateCameraFromSpherical();
+      camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+      camera.position.set(0.8, 0.6, 8.6);
 
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(w, h);
-      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.04;
       wrap.insertBefore(renderer.domElement, wrap.firstChild);
 
-      scene.add(new THREE.HemisphereLight(0xffffff, 0xd6cfc2, 0.94));
-      const dirKey = new THREE.DirectionalLight(0xfffbeb, 0.88);
-      dirKey.position.set(4.5, 7, 6.5);
+      orbitControls = new OrbitControls(camera, renderer.domElement);
+      orbitControls.enableDamping = true;
+      orbitControls.dampingFactor = 0.08;
+      orbitControls.minDistance = 4.2;
+      orbitControls.maxDistance = 16;
+      orbitControls.target.set(0, 0.05, 0);
+      orbitControls.enabled = (APP.dragMode === 'camera');
+
+      scene.add(new THREE.HemisphereLight(0xfffbeb, 0xd6d3d1, 1.08));
+      const dirKey = new THREE.DirectionalLight(0xffffff, 1.12);
+      dirKey.position.set(5, 8, 9);
       scene.add(dirKey);
-      const dirFill = new THREE.DirectionalLight(0xdbeafe, 0.45);
-      dirFill.position.set(-5, -2, 4);
+      const dirFill = new THREE.DirectionalLight(0xe0f2fe, 0.52);
+      dirFill.position.set(-7, 2, 5);
       scene.add(dirFill);
-      const dirBack = new THREE.DirectionalLight(0xffffff, 0.35);
-      dirBack.position.set(0, 4, -6);
+      const dirBack = new THREE.DirectionalLight(0xfef3c7, 0.42);
+      dirBack.position.set(0, 5, -8);
       scene.add(dirBack);
 
       worldGuidesGroup = createWorldReferenceGuides();
@@ -3075,13 +3388,8 @@
       scenarioGroup = new THREE.Group();
       scene.add(scenarioGroup);
 
-      handRootGroup = new THREE.Group();
-      scene.add(handRootGroup);
-
-      gripHandGroup = createThumbsUpHand(true, gripRefs);
-      palmHandGroup = createOpenPalmHand(true);
-      palmHandGroup.visible = false;
-      handRootGroup.add(gripHandGroup, palmHandGroup);
+      buildProceduralRightHand();
+      updateGadgetVisibility();
 
       const ro = new ResizeObserver(() => resizeThreeCanvas());
       ro.observe(wrap);
@@ -3104,30 +3412,25 @@
       if (cc) { cc.width = w; cc.height = h; }
     }
 
-    function updateCameraFromSpherical() {
-      const { theta, phi, radius } = camSpherical;
-      camera.position.set(
-        radius * Math.sin(phi) * Math.sin(theta),
-        radius * Math.cos(phi),
-        radius * Math.sin(phi) * Math.cos(theta)
-      );
-      camera.lookAt(0, 0, 0);
-    }
-
     function resetCameraView() {
+      if (!camera || !orbitControls) return;
       if (APP.section === 'bank2d') {
-        camSpherical = { theta: 0.0, phi: Math.PI / 2, radius: 7.5 };
+        camera.position.set(0, 0.1, 7.8);
+        orbitControls.target.set(0, 0, -0.4);
       } else if (APP.section === 'paper') {
-        camSpherical = { theta: 0.16, phi: 1.44, radius: 7.9 };
+        camera.position.set(0.9, 0.7, 8.4);
+        orbitControls.target.set(0, 0.05, 0);
       } else {
-        camSpherical = { theta: 0.14, phi: 1.42, radius: 7.4 };
+        camera.position.set(0.4, 0.6, 8.8);
+        orbitControls.target.set(0, 0.1, 0);
       }
-      updateCameraFromSpherical();
+      orbitControls.update();
       playClickSound(520);
     }
 
     function setCanvasDragMode(mode) {
       APP.dragMode = mode;
+      if (orbitControls) orbitControls.enabled = (mode === 'camera');
       const bHand = document.getElementById('btn-drag-hand');
       const bCam = document.getElementById('btn-drag-cam');
       if (mode === 'hand') {
@@ -3142,23 +3445,20 @@
 
     function setupCanvasPointerControls(el) {
       let dragging = false, lastX = 0, lastY = 0;
-      const onDown = (x, y) => { dragging = true; lastX = x; lastY = y; };
+      const onDown = (x, y) => {
+        if (APP.dragMode === 'camera') return;
+        dragging = true; lastX = x; lastY = y;
+      };
       const onMove = (x, y) => {
-        if (!dragging) return;
+        if (!dragging || APP.dragMode === 'camera') return;
         const dx = x - lastX, dy = y - lastY;
         lastX = x; lastY = y;
-        if (APP.dragMode === 'camera') {
-          camSpherical.theta -= dx * 0.008;
-          camSpherical.phi = Math.max(0.25, Math.min(Math.PI - 0.25, camSpherical.phi - dy * 0.008));
-          updateCameraFromSpherical();
-        } else {
-          APP.inputSource = 'sim';
-          updateInputSourceBadge();
-          const qY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), dx * 0.011);
-          const qX = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), dy * 0.011);
-          APP.targetQuat.premultiply(qY).premultiply(qX).normalize();
-          syncSlidersFromQuat(APP.targetQuat);
-        }
+        APP.inputSource = 'sim';
+        updateInputSourceBadge();
+        const qY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), dx * 0.011);
+        const qX = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), dy * 0.011);
+        APP.targetQuat.premultiply(qY).premultiply(qX).normalize();
+        syncSlidersFromQuat(APP.targetQuat);
       };
       const onUp = () => { dragging = false; };
 
@@ -3183,28 +3483,28 @@
     }
 
     function updateGripHandSemantics(thumbMeaning) {
-      if (!gripRefs.thumbArrow || !gripRefs.curlGroup) return;
+      if (!cueGripRefs.thumbArrow || !cueGripRefs.curlGroup) return;
       const isThumbI = (thumbMeaning !== 'B');
       const thumbHex = isThumbI ? 0xea580c : 0x2563eb;
       const curlHex  = isThumbI ? 0x2563eb : 0xea580c;
 
-      gripRefs.thumbArrow.userData.mat.color.setHex(thumbHex);
-      gripRefs.thumbArrow.userData.mat.emissive.setHex(thumbHex);
-      gripRefs.curlGroup.children.forEach((arc) => {
+      cueGripRefs.thumbArrow.userData.mat.color.setHex(thumbHex);
+      cueGripRefs.thumbArrow.userData.mat.emissive.setHex(thumbHex);
+      cueGripRefs.curlGroup.children.forEach((arc) => {
         arc.userData.mat.color.setHex(curlHex);
         arc.userData.mat.emissive.setHex(curlHex);
       });
 
-      if (gripRefs.thumbLabel) gripHandGroup.remove(gripRefs.thumbLabel);
-      if (gripRefs.curlLabel) gripHandGroup.remove(gripRefs.curlLabel);
+      if (cueGripRefs.thumbLabel) handCueGripGroup.remove(cueGripRefs.thumbLabel);
+      if (cueGripRefs.curlLabel) handCueGripGroup.remove(cueGripRefs.curlLabel);
 
-      gripRefs.thumbLabel = makeTextSprite(isThumbI ? '👍 I 電流' : '👍 B 磁場(N)', isThumbI ? '#ea580c' : '#2563eb', '#ffffff', 0.62, 38);
-      gripRefs.thumbLabel.position.set(0.16, 3.68, 0.16);
-      gripHandGroup.add(gripRefs.thumbLabel);
+      cueGripRefs.thumbLabel = makeTextSprite(isThumbI ? '👍 I 電流' : '👍 B 磁場(N)', isThumbI ? '#ea580c' : '#2563eb', '#ffffff', 0.58, 38);
+      cueGripRefs.thumbLabel.position.set(3.45, -0.18, 0.12);
+      handCueGripGroup.add(cueGripRefs.thumbLabel);
 
-      gripRefs.curlLabel = makeTextSprite(isThumbI ? 'B 磁場環繞' : 'I 線圈電流', isThumbI ? '#2563eb' : '#ea580c', '#ffffff', 0.56, 36);
-      gripRefs.curlLabel.position.set(-1.55, -0.08, 0.65);
-      gripHandGroup.add(gripRefs.curlLabel);
+      cueGripRefs.curlLabel = makeTextSprite(isThumbI ? 'B 磁場環繞' : 'I 線圈電流', isThumbI ? '#2563eb' : '#ea580c', '#ffffff', 0.52, 34);
+      cueGripRefs.curlLabel.position.set(0.1, 1.85, 0.62);
+      handCueGripGroup.add(cueGripRefs.curlLabel);
 
       // 同步右側狀態燈標籤
       const dot = document.getElementById('grip-color-dot');
@@ -3213,6 +3513,16 @@
         dot.className = `w-3.5 h-3.5 rounded-full inline-block ${isThumbI ? 'bg-orange-600' : 'bg-blue-600'}`;
         lbl.textContent = isThumbI ? '👍 大拇指對準（電流 I）' : '👍 大拇指對準（磁場 / N極）';
       }
+    }
+
+    function buildFreeDemoStage() {
+      clearScenarioGroup();
+      worldGuidesGroup.visible = true;
+      pureAxesGroup.visible = false;
+      if (bg2DGroup) bg2DGroup.visible = false;
+      scenarioGroup.visible = false;
+      handRootGroup.position.set(0, 0, 0);
+      updateGadgetVisibility();
     }
 
     function buildBuiltinQuestionScenario(q) {
@@ -3470,6 +3780,7 @@
           raw: pq,
         };
       } else {
+        if (APP.builtinMode === 'free') return null;
         const list = APP.builtinMode === 'grip' ? GRIP_QUESTIONS : PALM_QUESTIONS;
         const q = list[APP.questionIdx[APP.builtinMode] % list.length];
         return {
@@ -3492,13 +3803,85 @@
 
     function applyHandModeVisuals(handMode) {
       APP.activeHandMode = handMode;
-      if (gripHandGroup && palmHandGroup) {
-        gripHandGroup.visible = (handMode === 'grip');
-        palmHandGroup.visible = (handMode === 'palm');
-      }
+      APP.camPosture = handMode;
       document.getElementById('status-panel-grip').classList.toggle('hidden', handMode !== 'grip');
       document.getElementById('status-panel-palm').classList.toggle('hidden', handMode !== 'palm');
+      updateGadgetVisibility();
       renderQuickPresets();
+    }
+
+    function selectFreeRule(ruleKey, forcePosture = true) {
+      APP.freeRule = ruleKey;
+      if (forcePosture) {
+        APP.camPosture = (ruleKey === 'palm') ? 'palm' : 'grip';
+      }
+      APP.activeHandMode = (ruleKey === 'palm') ? 'palm' : 'grip';
+      document.querySelectorAll('.free-rule-btn').forEach((btn) => {
+        const active = btn.dataset.freeRule === ruleKey;
+        btn.className = active
+          ? 'free-rule-btn flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 text-left transition bg-amber-50 border-amber-400 text-amber-950 shadow-xs'
+          : 'free-rule-btn flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 text-left transition bg-white border-[#e5e0d5] text-slate-700 hover:bg-slate-50';
+      });
+      updateGadgetVisibility();
+      updateFreeDirectionHUD();
+      updateLegendBar(APP.activeHandMode, ruleKey === 'solenoid' ? 'B' : 'I');
+      renderQuickPresets();
+    }
+
+    const _freeVX = new THREE.Vector3();
+    const _freeVY = new THREE.Vector3();
+    const _freeVZ = new THREE.Vector3();
+    function describeFreeAxis(vec) {
+      let best = DIRS.RIGHT, bestDot = -2;
+      for (const k of DIR_KEYS) {
+        const d = DIRS[k];
+        const dot = vec.x * d.vec[0] + vec.y * d.vec[1] + vec.z * d.vec[2];
+        if (dot > bestDot) { bestDot = dot; best = d; }
+      }
+      return bestDot > 0.72 ? best.label : `斜向 (${best.symbol})`;
+    }
+
+    function updateFreeDirectionHUD() {
+      if (APP.section !== 'builtin' || APP.builtinMode !== 'free') return;
+      _freeVX.set(1, 0, 0).applyQuaternion(APP.displayQuat).normalize();
+      _freeVY.set(0, 1, 0).applyQuaternion(APP.displayQuat).normalize();
+      _freeVZ.set(0, 0, 1).applyQuaternion(APP.displayQuat).normalize();
+
+      const pill = document.getElementById('free-posture-pill');
+      const lblI = document.getElementById('free-lbl-i');
+      const valI = document.getElementById('free-val-i');
+      const lblB = document.getElementById('free-lbl-b');
+      const valB = document.getElementById('free-val-b');
+      const rowF = document.getElementById('free-row-f');
+      const valF = document.getElementById('free-val-f');
+
+      pill.textContent = APP.camPosture === 'palm' ? '🖐️ 五指開掌' : '👍 握拳比讚';
+
+      if (APP.freeRule === 'wire') {
+        lblI.textContent = '電流 I (大拇指)';
+        valI.textContent = describeFreeAxis(_freeVX);
+        lblB.textContent = '磁場 B (四指)';
+        if (_freeVX.z < -0.72) valB.textContent = '↻ 順時針環繞';
+        else if (_freeVX.z > 0.72) valB.textContent = '↺ 逆時針環繞';
+        else valB.textContent = '↻ 繞導線環繞';
+        rowF.classList.add('hidden');
+        rowF.classList.remove('flex');
+      } else if (APP.freeRule === 'solenoid') {
+        lblI.textContent = '線圈電流 I (四指)';
+        valI.textContent = '↻ 沿四指環繞';
+        lblB.textContent = '管內磁場 B (N極)';
+        valB.textContent = describeFreeAxis(_freeVX);
+        rowF.classList.add('hidden');
+        rowF.classList.remove('flex');
+      } else {
+        lblI.textContent = '電流 I (大拇指)';
+        valI.textContent = describeFreeAxis(_freeVX);
+        lblB.textContent = '磁場 B (四指)';
+        valB.textContent = describeFreeAxis(_freeVY);
+        rowF.classList.remove('hidden');
+        rowF.classList.add('flex');
+        valF.textContent = describeFreeAxis(_freeVZ);
+      }
     }
 
     function switchAppSection(sec) {
@@ -3547,7 +3930,19 @@
 
         // 2D 混合模式自動開啟 3D 手勢半透明透視，方便看清背景 2D 圖形！
         setGhostHandMode(sec === 'bank2d');
-        if (sec === 'builtin') applyHandModeVisuals(APP.builtinMode);
+        if (sec === 'builtin') {
+          document.getElementById('free-demo-card').classList.toggle('hidden', APP.builtinMode !== 'free');
+          document.getElementById('builtin-quiz-card').classList.toggle('hidden', APP.builtinMode === 'free');
+          statusCard.classList.toggle('hidden', APP.partyMode || APP.builtinMode === 'free');
+          if (APP.builtinMode === 'free') {
+            selectFreeRule(APP.freeRule, true);
+            buildFreeDemoStage();
+          } else {
+            applyHandModeVisuals(APP.builtinMode);
+          }
+        } else {
+          statusCard.classList.toggle('hidden', APP.partyMode);
+        }
       } else {
         subBar.classList.add('hidden');
 
@@ -3583,22 +3978,40 @@
       APP.builtinMode = newMode;
       const bGrip = document.getElementById('btn-mode-grip');
       const bPalm = document.getElementById('btn-mode-palm');
+      const bFree = document.getElementById('btn-mode-free');
+      const activeBlue = 'px-2.5 sm:px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1 bg-blue-600 text-white shadow-xs';
+      const activeEm   = 'px-2.5 sm:px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1 bg-emerald-600 text-white shadow-xs';
+      const idleCls    = 'px-2.5 sm:px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900';
+
+      bGrip.className = newMode === 'grip' ? activeBlue : idleCls;
+      bPalm.className = newMode === 'palm' ? activeBlue : idleCls;
+      bFree.className = newMode === 'free' ? activeEm : idleCls;
+
+      document.getElementById('free-demo-card').classList.toggle('hidden', newMode !== 'free');
+      document.getElementById('builtin-quiz-card').classList.toggle('hidden', newMode === 'free');
+      document.getElementById('status-lights-card').classList.toggle('hidden', APP.partyMode || newMode === 'free');
+
       if (newMode === 'grip') {
-        bGrip.className = 'px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 bg-blue-600 text-white shadow-xs';
-        bPalm.className = 'px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
         document.getElementById('screen-hold-tip').innerHTML =
-          '👍 <b>握法提示：</b>右手握住手機，大拇指順著手機頂端伸直，按下「一鍵歸零」即可同步！';
+          '👍 <b>握法提示：</b>可用「📷 本機鏡頭」對著鏡頭比讚，或用手機陀螺儀同步大屏！';
+      } else if (newMode === 'palm') {
+        document.getElementById('screen-hold-tip').innerHTML =
+          '👋 <b>握法提示：</b>伸直右手開掌對準鏡頭，或將手機平放掌心（頂端四指 B、右側拇指 I）！';
       } else {
-        bPalm.className = 'px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 bg-blue-600 text-white shadow-xs';
-        bGrip.className = 'px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
         document.getElementById('screen-hold-tip').innerHTML =
-          '👋 <b>握法提示：</b>手機平放右手掌心，頂端順四指 (B)、右側順大拇指 (I)、螢幕法向為掌心 (F)！';
+          '🖐️ <b>自由演示：</b>開啟「📷 本機鏡頭」對著鏡頭自由比讚／開掌，3D 手勢與物理教具將平滑自動切換！';
       }
+
       if (APP.section !== 'builtin') {
         switchAppSection('builtin');
       } else {
-        applyHandModeVisuals(newMode);
-        loadCurrentQuestion();
+        if (newMode === 'free') {
+          selectFreeRule(APP.freeRule, true);
+          buildFreeDemoStage();
+        } else {
+          applyHandModeVisuals(newMode);
+          loadCurrentQuestion();
+        }
         playClickSound(560);
       }
     }
@@ -3875,35 +4288,87 @@
     }
 
     // =========================================================================
-    // 8. 單機備援模擬器與教師 SLERP 一鍵示範
+    // 8. 單機備援模擬器與教師 SLERP 一鍵示範（統一手勢座標：+X 大拇指, +Y 四指, +Z 掌心）
     // =========================================================================
+    function setHandAxisPreset(axisKey) {
+      APP.inputSource = 'sim';
+      updateInputSourceBadge();
+      const x = new THREE.Vector3();
+      const y = new THREE.Vector3();
+      const z = new THREE.Vector3();
+
+      if (axisKey === 'right')      { x.set( 1, 0, 0); y.set( 0, 1, 0); }
+      else if (axisKey === 'left')  { x.set(-1, 0, 0); y.set( 0, 1, 0); }
+      else if (axisKey === 'up')    { x.set( 0, 1, 0); y.set(-1, 0, 0); }
+      else if (axisKey === 'down')  { x.set( 0,-1, 0); y.set( 1, 0, 0); }
+      else if (axisKey === 'in')    { x.set( 0, 0,-1); y.set( 0, 1, 0); }
+      else if (axisKey === 'out')   { x.set( 0, 0, 1); y.set( 0, 1, 0); }
+
+      z.crossVectors(x, y).normalize();
+      y.crossVectors(z, x).normalize();
+      const m = new THREE.Matrix4().makeBasis(x, y, z);
+      APP.targetQuat.setFromRotationMatrix(m);
+      syncSlidersFromQuat(APP.targetQuat);
+      playClickSound(460);
+    }
+
+    function setHandBasisPreset(vecI, vecB) {
+      APP.inputSource = 'sim';
+      updateInputSourceBadge();
+      const x = new THREE.Vector3(...vecI).normalize();
+      const y = new THREE.Vector3(...vecB).normalize();
+      const z = new THREE.Vector3().crossVectors(x, y).normalize();
+      const m = new THREE.Matrix4().makeBasis(x, y, z);
+      APP.targetQuat.setFromRotationMatrix(m);
+      syncSlidersFromQuat(APP.targetQuat);
+      playClickSound(460);
+    }
+
+    function rollHandAroundThumb90() {
+      APP.inputSource = 'sim';
+      updateInputSourceBadge();
+      const qRoll = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+      APP.targetQuat.multiply(qRoll).normalize();
+      syncSlidersFromQuat(APP.targetQuat);
+      playClickSound(500);
+    }
+
     function renderQuickPresets() {
       const grid = document.getElementById('quick-presets-grid');
       grid.innerHTML = '';
-      const presets = APP.activeHandMode === 'grip'
-        ? [
-            { label: '↑ 向上', p: 0,   y: 0,  r: 0 },
-            { label: '↓ 向下', p: 0,   y: 0,  r: 180 },
-            { label: '→ 向右', p: 0,   y: 0,  r: -90 },
-            { label: '← 向左', p: 0,   y: 0,  r: 90 },
-            { label: '⊗ 射入', p: -90, y: 0,  r: 0 },
-            { label: '⊙ 射出', p: 90,  y: 0,  r: 0 },
-          ]
-        : [
-            { label: 'I→ B↑', p: 0,   y: 0,   r: 0 },
-            { label: 'I→ B⊗', p: -90, y: 0,   r: 0 },
-            { label: 'I↑ B→', p: 0,   y: 180, r: 90 },
-            { label: 'I← B⊗', p: -90, y: 180, r: 180 },
-            { label: 'I↑ B⊗', p: -90, y: -90, r: 0 },
-            { label: 'I⊙ B↓', p: 0,   y: 90,  r: 180 },
-          ];
-      presets.forEach((pr) => {
-        const btn = document.createElement('button');
-        btn.className = 'py-1.5 px-1.5 rounded-xl bg-[#faf8f4] hover:bg-blue-50 hover:text-blue-700 border border-[#e5e0d5] text-xs font-extrabold text-slate-700 transition';
-        btn.textContent = pr.label;
-        btn.onclick = () => setSimEuler(pr.p, pr.y, pr.r);
-        grid.appendChild(btn);
-      });
+      if (APP.activeHandMode === 'grip') {
+        const gripPresets = [
+          { label: '↑ 向上', axis: 'up' },
+          { label: '↓ 向下', axis: 'down' },
+          { label: '→ 向右', axis: 'right' },
+          { label: '← 向左', axis: 'left' },
+          { label: '⊗ 射入', axis: 'in' },
+          { label: '⊙ 射出', axis: 'out' },
+        ];
+        gripPresets.forEach((pr) => {
+          const btn = document.createElement('button');
+          btn.className = 'py-1.5 px-1.5 rounded-xl bg-[#faf8f4] hover:bg-blue-50 hover:text-blue-700 border border-[#e5e0d5] text-xs font-extrabold text-slate-700 transition';
+          btn.textContent = pr.label;
+          btn.onclick = () => setHandAxisPreset(pr.axis);
+          grid.appendChild(btn);
+        });
+      } else {
+        const palmPresets = [
+          { label: 'I→ B↑', vI: [1, 0, 0],  vB: [0, 1, 0] },
+          { label: 'I→ B⊗', vI: [1, 0, 0],  vB: [0, 0, -1] },
+          { label: 'I↑ B→', vI: [0, 1, 0],  vB: [1, 0, 0] },
+          { label: 'I← B⊗', vI: [-1, 0, 0], vB: [0, 0, -1] },
+          { label: 'I↑ B⊗', vI: [0, 1, 0],  vB: [0, 0, -1] },
+          { label: 'I⊙ B↓', vI: [0, 0, 1],  vB: [0, -1, 0] },
+        ];
+        palmPresets.forEach((pr) => {
+          const btn = document.createElement('button');
+          btn.className = 'py-1.5 px-1.5 rounded-xl bg-[#faf8f4] hover:bg-blue-50 hover:text-blue-700 border border-[#e5e0d5] text-xs font-extrabold text-slate-700 transition';
+          btn.textContent = pr.label;
+          btn.onclick = () => setHandBasisPreset(pr.vI, pr.vB);
+          grid.appendChild(btn);
+        });
+      }
     }
 
     function setSimEuler(p, y, r) {
@@ -3955,7 +4420,7 @@
       const data = getActiveQuestionData();
       if (!data) return;
       if (data.mode === 'grip') {
-        const curThumb = new THREE.Vector3(0, 1, 0).applyQuaternion(APP.targetQuat);
+        const curThumb = new THREE.Vector3(1, 0, 0).applyQuaternion(APP.targetQuat);
         const tgt = new THREE.Vector3(...data.targetThumb).normalize();
         if (THREE.MathUtils.radToDeg(curThumb.angleTo(tgt)) < APP.toleranceDeg + 15) {
           setSimEuler(32, 28, -42);
@@ -3980,11 +4445,10 @@
 
       if (data.mode === 'grip') {
         const target = new THREE.Vector3(...data.targetThumb).normalize();
-        // 處理 180° 反向時 setFromUnitVectors 穩定性
-        const up = new THREE.Vector3(0, 1, 0);
-        const quat = up.dot(target) < -0.999
-          ? new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI)
-          : new THREE.Quaternion().setFromUnitVectors(up, target);
+        const localThumb = new THREE.Vector3(1, 0, 0);
+        const quat = localThumb.dot(target) < -0.999
+          ? new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI)
+          : new THREE.Quaternion().setFromUnitVectors(localThumb, target);
         APP.targetQuat.copy(quat);
       } else {
         const vI = new THREE.Vector3(...data.targetI).normalize();
@@ -4000,9 +4464,12 @@
 
     function updateInputSourceBadge() {
       const badge = document.getElementById('input-source-badge');
-      if (APP.inputSource === 'phone' && APP.phoneConnected) {
+      if (APP.inputSource === 'cam' && APP.localCamActive) {
         badge.className = 'px-2.5 py-1 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800';
-        badge.textContent = '📱 手機體感連動';
+        badge.textContent = '📷 本機鏡頭 AI 追蹤';
+      } else if (APP.inputSource === 'phone' && APP.phoneConnected) {
+        badge.className = 'px-2.5 py-1 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800';
+        badge.textContent = APP.phoneInputKind === 'cam' ? '📱 手機鏡頭 AI 連動' : '📱 手機體感連動';
       } else {
         badge.className = 'px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600';
         badge.textContent = '🖥️ 單機拖曳 / 模擬';
@@ -4019,15 +4486,29 @@
         return;
       }
 
+      if (APP.isLeftHandDetected) {
+        APP.holdTime = Math.max(0, APP.holdTime - dt * 1.5);
+        APP.lastLockTickPct = 0;
+        document.getElementById('lock-hud').classList.add('hidden');
+        const tag = document.getElementById('grip-status-tag');
+        if (tag && data.mode === 'grip') {
+          tag.className = 'px-2.5 py-0.5 rounded-lg text-xs font-black bg-rose-600 text-white';
+          tag.textContent = '⚠️ 請換右手';
+        }
+        return;
+      }
+
       const tol = APP.toleranceDeg;
+      const usingCam = (APP.inputSource === 'cam') || (APP.inputSource === 'phone' && APP.phoneInputKind === 'cam');
+      const postureMatch = !usingCam || (APP.camPosture === data.mode);
       let isAligned = false;
 
       if (data.mode === 'grip') {
-        const curThumb = new THREE.Vector3(0, 1, 0).applyQuaternion(APP.displayQuat).normalize();
+        const curThumb = new THREE.Vector3(1, 0, 0).applyQuaternion(APP.displayQuat).normalize();
         const tgtThumb = new THREE.Vector3(...data.targetThumb).normalize();
         const angleDeg = THREE.MathUtils.radToDeg(curThumb.angleTo(tgtThumb));
 
-        isAligned = angleDeg <= tol;
+        isAligned = (angleDeg <= tol) && postureMatch;
         document.getElementById('grip-angle-val').textContent = `${Math.round(angleDeg)}°`;
         const pct = Math.max(0, Math.min(100, Math.round((1 - angleDeg / 120) * 100)));
         const bar = document.getElementById('grip-angle-bar');
@@ -4035,7 +4516,12 @@
 
         const card = document.getElementById('grip-indicator-card');
         const tag = document.getElementById('grip-status-tag');
-        if (isAligned) {
+        if (!postureMatch) {
+          card.className = 'rounded-2xl border-2 border-amber-400 bg-amber-50 p-3.5 transition-all';
+          tag.className = 'px-2.5 py-0.5 rounded-lg text-xs font-black bg-amber-500 text-white';
+          tag.textContent = '⚠️ 請握拳比讚 👍';
+          bar.className = 'h-full bg-amber-500 rounded-full transition-all duration-75';
+        } else if (isAligned) {
           card.className = 'rounded-2xl border-2 border-emerald-500 bg-emerald-50 p-3.5 transition-all';
           tag.className = 'px-2.5 py-0.5 rounded-lg text-xs font-black bg-emerald-600 text-white';
           tag.textContent = '✅ 已對準';
@@ -4064,11 +4550,14 @@
         const okI = angI <= tol;
         const okB = angB <= tol;
         const okF = angF <= tol;
-        isAligned = okI && okB && okF;
+        isAligned = okI && okB && okF && postureMatch;
 
         updatePalmLight('I', angI, okI, tol);
         updatePalmLight('B', angB, okB, tol);
         updatePalmLight('F', angF, okF, tol);
+        if (!postureMatch) {
+          document.getElementById('palm-hint-F').textContent = '⚠️ 請張開五指（👋 開掌）以判定！';
+        }
       }
 
       if (APP.solvedCurrent) {
@@ -4269,15 +4758,71 @@
       }
     }
 
+    let flowPhase = 0;
+    const _upAxis = new THREE.Vector3(0, 1, 0);
+    const _tmpTangent = new THREE.Vector3();
+
     function animate(nowMs) {
       requestAnimationFrame(animate);
       const dt = APP.lastFrameTime ? Math.min(0.05, (nowMs - APP.lastFrameTime) / 1000) : 0.016;
       APP.lastFrameTime = nowMs;
+      flowPhase += dt;
 
       if (APP.role !== 'screen' || !renderer) return;
 
+      // 1. 本機前鏡頭即時 AI 手勢推論
+      if (APP.localCamActive) {
+        const videoEl = document.getElementById('local-video');
+        const canvasEl = document.getElementById('local-skeleton-canvas');
+        const badgeEl = document.getElementById('cam-mini-badge');
+        processHandFrame(videoEl, canvasEl, nowMs, (payload) => {
+          if (!payload.hasHand) badgeEl.textContent = '未偵測到手部';
+          else if (payload.isLeft) badgeEl.textContent = '⚠️ 左手（請換右手）';
+          else badgeEl.textContent = `✅ 右手・${payload.posture === 'palm' ? '開掌 👋' : '比讚 👍'}`;
+          applyTrackingPayload(payload);
+        });
+      }
+
+      // 2. 四元數 SLERP 平滑旋轉
       APP.displayQuat.slerp(APP.targetQuat, Math.min(1, dt * 14));
-      handRootGroup.quaternion.copy(APP.displayQuat);
+      if (handRootGroup) handRootGroup.quaternion.copy(APP.displayQuat);
+
+      // 3. 新版多關節右手平滑變形（👍 握拳 ↔ 👋 五指張開）
+      const usingCam = (APP.inputSource === 'cam') || (APP.inputSource === 'phone' && APP.phoneInputKind === 'cam');
+      const desiredPosture = (usingCam || (APP.section === 'builtin' && APP.builtinMode === 'free'))
+        ? APP.camPosture
+        : APP.activeHandMode;
+      const targetBlend = (desiredPosture === 'palm') ? 1 : 0;
+      APP.palmBlend += (targetBlend - APP.palmBlend) * Math.min(1, dt * 12);
+      const curl = 1 - APP.palmBlend;
+
+      for (let i = 0; i < fingerJoints.length; i++) {
+        const j = fingerJoints[i];
+        j.mcp.rotation.x = curl * 1.48;
+        j.pip.rotation.x = curl * 1.38;
+        j.dip.rotation.x = curl * 0.92;
+      }
+
+      // 4. 自由演示立體教具流動箭頭動畫
+      if (gadgetWireGroup && gadgetWireGroup.visible) {
+        for (let i = 0; i < wireFlowArrows.length; i++) {
+          const item = wireFlowArrows[i];
+          const th = item.baseAngle + flowPhase * 1.15;
+          item.mesh.position.set(item.x, item.cy + item.R * Math.cos(th), item.cz + item.R * Math.sin(th));
+          _tmpTangent.set(0, -Math.sin(th), Math.cos(th)).normalize();
+          item.mesh.quaternion.setFromUnitVectors(_upAxis, _tmpTangent);
+        }
+      }
+
+      if (gadgetSolenoidGroup && gadgetSolenoidGroup.visible) {
+        for (let i = 0; i < solenoidFlowArrows.length; i++) {
+          const item = solenoidFlowArrows[i];
+          const u = (item.offset + flowPhase * 0.14) % 1;
+          item.curve.getPointAt(u, item.mesh.position);
+          item.curve.getTangentAt(u, _tmpTangent);
+          item.mesh.quaternion.setFromUnitVectors(_upAxis, _tmpTangent);
+        }
+      }
 
       animatedParticles.forEach((item) => {
         if (item.type === 'linearY') {
@@ -4286,7 +4831,7 @@
         } else if (item.type === 'curve') {
           item.u = (item.u + item.speed * dt) % 1;
           item.mesh.position.copy(item.curve.getPointAt(item.u));
-          item.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), item.curve.getTangentAt(item.u).normalize());
+          item.mesh.quaternion.setFromUnitVectors(_upAxis, item.curve.getTangentAt(item.u).normalize());
         }
       });
 
@@ -4294,10 +4839,16 @@
         palmForceArrowObj.scale.setScalar(Math.sin(nowMs * 0.008) * 0.06 + 1);
       }
 
+      if (APP.section === 'builtin' && APP.builtinMode === 'free') {
+        updateFreeDirectionHUD();
+      }
+
       // 編輯器開啟時暫停主畫面自動判題；大屏同樂計時中也不因主畫面誤觸發提前揭曉
       if (document.getElementById('editor-modal').classList.contains('hidden')) {
-        if (!(APP.partyMode && PARTY.phase === 'active')) {
+        if (!(APP.partyMode && PARTY.phase === 'active') && !(APP.section === 'builtin' && APP.builtinMode === 'free')) {
           evaluatePose(dt);
+        } else {
+          document.getElementById('lock-hud').classList.add('hidden');
         }
       } else {
         renderEditorPreviewFrame(dt);
@@ -4309,8 +4860,362 @@
         document.getElementById('party-timer-val').textContent = `${sec}s`;
       }
 
+      if (orbitControls) orbitControls.update();
       renderer.render(scene, camera);
       updateConfetti();
+    }
+
+    // =========================================================================
+    // 10.5 MediaPipe HandLandmarker 鏡頭手勢追蹤引擎（本機前鏡頭 + 手機端共用）
+    // =========================================================================
+    let handLandmarker = null;
+    let visionLoading = false;
+    let activeStream = null;
+    let lastInferTime = 0;
+    let postureCandidate = 'grip';
+    let postureChangeStart = 0;
+
+    const HAND_CONNECTIONS = [
+      [0,1],[1,2],[2,3],[3,4],
+      [0,5],[5,6],[6,7],[7,8],
+      [5,9],[9,10],[10,11],[11,12],
+      [9,13],[13,14],[14,15],[15,16],
+      [13,17],[17,18],[18,19],[19,20],[0,17]
+    ];
+
+    async function ensureHandLandmarker() {
+      if (handLandmarker) return handLandmarker;
+      if (visionLoading) return null;
+      visionLoading = true;
+      try {
+        const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+        const { FilesetResolver, HandLandmarker } = vision;
+        const fileset = await FilesetResolver.forVisionTasks(
+          'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+        );
+        handLandmarker = await HandLandmarker.createFromOptions(fileset, {
+          baseOptions: {
+            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+            delegate: 'GPU',
+          },
+          runningMode: 'VIDEO',
+          numHands: 1,
+          minHandDetectionConfidence: 0.55,
+          minHandPresenceConfidence: 0.55,
+          minTrackingConfidence: 0.55,
+        });
+        return handLandmarker;
+      } catch (err) {
+        console.error('MediaPipe 載入失敗:', err);
+        showToast('AI 手勢模型載入失敗，請檢查網路或改用 6 軸按鈕 / 滑鼠拖曳', '⚠️');
+        return null;
+      } finally {
+        visionLoading = false;
+      }
+    }
+
+    // 零手性反轉座標轉換（嚴格保持行列式 det = +1）
+    function mapMediaPipePoint(pt) {
+      if (APP.viewMode === 'same') {
+        return new THREE.Vector3(-pt.x, -pt.y, pt.z);
+      }
+      return new THREE.Vector3(pt.x, -pt.y, -pt.z);
+    }
+
+    function detectPosture(worldLms) {
+      const wrist = worldLms[0];
+      const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+      const fingerTips = [8, 12, 16, 20];
+      const fingerMcps = [5, 9, 13, 17];
+      let extendedCount = 0;
+
+      for (let i = 0; i < 4; i++) {
+        const dTip = dist(worldLms[fingerTips[i]], wrist);
+        const dMcp = Math.max(1e-4, dist(worldLms[fingerMcps[i]], wrist));
+        if (dTip / dMcp > 1.52) extendedCount++;
+      }
+      return extendedCount >= 3 ? 'palm' : 'grip';
+    }
+
+    function snapQuaternionTo6Axes(quat) {
+      const cosThresh = Math.cos((22 * Math.PI) / 180);
+      const vx = new THREE.Vector3(1, 0, 0).applyQuaternion(quat).normalize();
+      const vy = new THREE.Vector3(0, 1, 0).applyQuaternion(quat).normalize();
+
+      const snapVec = (v) => {
+        let best = null, maxD = -1;
+        for (let i = 0; i < DIR_KEYS.length; i++) {
+          const dVec = DIRS[DIR_KEYS[i]].vec;
+          const dot = v.x * dVec[0] + v.y * dVec[1] + v.z * dVec[2];
+          if (dot > maxD) {
+            maxD = dot;
+            best = new THREE.Vector3(...dVec);
+          }
+        }
+        return maxD >= cosThresh ? best : null;
+      };
+
+      const sx = snapVec(vx);
+      if (!sx) return quat;
+
+      const vyOrtho = vy.clone().sub(sx.clone().multiplyScalar(vy.dot(sx))).normalize();
+      const sy = snapVec(vyOrtho) || vyOrtho;
+      const sz = new THREE.Vector3().crossVectors(sx, sy).normalize();
+      const finalY = new THREE.Vector3().crossVectors(sz, sx).normalize();
+
+      const m = new THREE.Matrix4().makeBasis(sx, finalY, sz);
+      return new THREE.Quaternion().setFromRotationMatrix(m);
+    }
+
+    function computeHandQuaternion(worldLms, posture) {
+      const p0  = mapMediaPipePoint(worldLms[0]);
+      const p2  = mapMediaPipePoint(worldLms[2]);
+      const p4  = mapMediaPipePoint(worldLms[4]);
+      const p5  = mapMediaPipePoint(worldLms[5]);
+      const p9  = mapMediaPipePoint(worldLms[9]);
+      const p17 = mapMediaPipePoint(worldLms[17]);
+
+      const vIndexToPinky = new THREE.Vector3().subVectors(p5, p17).normalize();
+      const vPalmUp = new THREE.Vector3().subVectors(p9, p0).normalize();
+      const vPalmNormal = new THREE.Vector3().crossVectors(vIndexToPinky, vPalmUp).normalize();
+
+      const axX = new THREE.Vector3();
+      const axY = new THREE.Vector3();
+      const axZ = new THREE.Vector3();
+
+      if (posture === 'grip') {
+        axX.subVectors(p4, p2).normalize();
+        axY.crossVectors(vPalmNormal, axX);
+        if (axY.lengthSq() < 1e-4) axY.copy(vPalmUp);
+        axY.normalize();
+        axZ.crossVectors(axX, axY).normalize();
+      } else {
+        axY.copy(vPalmUp);
+        axZ.copy(vPalmNormal);
+        axX.crossVectors(axY, axZ).normalize();
+        axZ.crossVectors(axX, axY).normalize();
+      }
+
+      const basis = new THREE.Matrix4().makeBasis(axX, axY, axZ);
+      let q = new THREE.Quaternion().setFromRotationMatrix(basis);
+
+      if (APP.snap6Axis) {
+        q = snapQuaternionTo6Axes(q);
+      }
+      return q;
+    }
+
+    function drawSkeletonPreview(videoEl, canvasEl, result, isLeft) {
+      if (!canvasEl || !videoEl) return;
+      const ctx = canvasEl.getContext('2d');
+      const w = videoEl.videoWidth || 480;
+      const h = videoEl.videoHeight || 360;
+      if (canvasEl.width !== w || canvasEl.height !== h) {
+        canvasEl.width = w;
+        canvasEl.height = h;
+      }
+
+      ctx.save();
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(videoEl, 0, 0, w, h);
+
+      if (result && result.landmarks && result.landmarks.length > 0) {
+        const lms = result.landmarks[0];
+        ctx.strokeStyle = isLeft ? '#f43f5e' : '#10b981';
+        ctx.lineWidth = 3;
+        for (let i = 0; i < HAND_CONNECTIONS.length; i++) {
+          const [a, b] = HAND_CONNECTIONS[i];
+          ctx.beginPath();
+          ctx.moveTo(lms[a].x * w, lms[a].y * h);
+          ctx.lineTo(lms[b].x * w, lms[b].y * h);
+          ctx.stroke();
+        }
+        ctx.fillStyle = isLeft ? '#ffe4e6' : '#fef08a';
+        for (let i = 0; i < lms.length; i++) {
+          const p = lms[i];
+          ctx.beginPath();
+          ctx.arc(p.x * w, p.y * h, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function processHandFrame(videoEl, canvasEl, now, onResultCallback) {
+      if (!handLandmarker || !videoEl || videoEl.readyState < 2) return;
+      if (now - lastInferTime < 48) return; // 節流至 ~20 FPS
+      lastInferTime = now;
+
+      const result = handLandmarker.detectForVideo(videoEl, now);
+      let hasHand = false;
+      let isLeft = false;
+      let q = null;
+      let posture = APP.camPosture;
+
+      if (result.worldLandmarks && result.worldLandmarks.length > 0) {
+        hasHand = true;
+        const wLms = result.worldLandmarks[0];
+
+        const rawLabel = result.handednesses?.[0]?.[0]?.categoryName || 'Left';
+        let detectedRight = (rawLabel === 'Left');
+        if (APP.invertHandedness) detectedRight = !detectedRight;
+        isLeft = !detectedRight;
+
+        const rawPosture = detectPosture(wLms);
+        if (rawPosture !== postureCandidate) {
+          postureCandidate = rawPosture;
+          postureChangeStart = now;
+        } else if (now - postureChangeStart > 250) {
+          posture = postureCandidate;
+        }
+
+        if (!isLeft) {
+          q = computeHandQuaternion(wLms, posture);
+        }
+      }
+
+      drawSkeletonPreview(videoEl, canvasEl, result, isLeft);
+      onResultCallback({ hasHand, isLeft, q, posture });
+    }
+
+    function applyTrackingPayload({ hasHand, isLeft, q, posture }) {
+      const warnBanner = document.getElementById('left-hand-banner');
+
+      if (!hasHand) {
+        APP.isLeftHandDetected = false;
+        if (warnBanner) warnBanner.classList.add('hidden');
+        return;
+      }
+
+      if (isLeft && APP.leftHandWarn) {
+        APP.isLeftHandDetected = true;
+        if (warnBanner) warnBanner.classList.remove('hidden');
+        return;
+      }
+
+      APP.isLeftHandDetected = false;
+      if (warnBanner) warnBanner.classList.add('hidden');
+
+      if (q) {
+        APP.targetQuat.copy(q);
+      }
+
+      if (posture && APP.autoPosture) {
+        APP.camPosture = posture;
+        if (APP.section === 'builtin' && APP.builtinMode === 'free') {
+          if (posture === 'palm' && APP.freeRule !== 'palm') {
+            selectFreeRule('palm', false);
+          } else if (posture === 'grip' && APP.freeRule === 'palm') {
+            selectFreeRule('wire', false);
+          }
+        }
+      }
+    }
+
+    async function startCameraStream(videoEl) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('瀏覽器不支援攝影機（請確認使用 HTTPS 網址開啟）', '⚠️');
+        return false;
+      }
+      try {
+        activeStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 } },
+          audio: false,
+        });
+        videoEl.srcObject = activeStream;
+        await videoEl.play();
+        return true;
+      } catch (err) {
+        console.error('鏡頭開啟失敗:', err);
+        showToast('無法開啟前置鏡頭，請允許權限或改用 6 軸 / 拖曳控制', '⚠️');
+        return false;
+      }
+    }
+
+    function stopCameraStream() {
+      if (activeStream) {
+        activeStream.getTracks().forEach((t) => t.stop());
+        activeStream = null;
+      }
+    }
+
+    async function toggleLocalCamera() {
+      const videoEl = document.getElementById('local-video');
+      const miniWrap = document.getElementById('cam-mini-wrap');
+      const btn = document.getElementById('btn-local-cam');
+      const lbl = document.getElementById('lbl-local-cam');
+
+      if (APP.localCamActive) {
+        APP.localCamActive = false;
+        stopCameraStream();
+        miniWrap.classList.add('hidden');
+        lbl.textContent = '本機鏡頭';
+        btn.className = 'px-3 py-2 rounded-2xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-black text-xs sm:text-sm transition flex items-center gap-1.5 shadow-xs';
+        document.getElementById('left-hand-banner').classList.add('hidden');
+        APP.isLeftHandDetected = false;
+        if (APP.inputSource === 'cam') {
+          APP.inputSource = APP.phoneConnected ? 'phone' : 'sim';
+          updateInputSourceBadge();
+        }
+        return;
+      }
+
+      lbl.textContent = '載入 AI...';
+      miniWrap.classList.remove('hidden');
+      document.getElementById('cam-mini-status').textContent = '📷 正在載入 MediaPipe...';
+
+      const [okCam, model] = await Promise.all([startCameraStream(videoEl), ensureHandLandmarker()]);
+      if (!okCam || !model) {
+        miniWrap.classList.add('hidden');
+        lbl.textContent = '本機鏡頭';
+        return;
+      }
+
+      APP.localCamActive = true;
+      APP.inputSource = 'cam';
+      updateInputSourceBadge();
+      lbl.textContent = '關閉鏡頭';
+      btn.className = 'px-3 py-2 rounded-2xl border-2 border-rose-500 bg-rose-600 hover:bg-rose-700 text-white font-black text-xs sm:text-sm transition flex items-center gap-1.5 shadow-sm';
+      document.getElementById('cam-mini-status').textContent = '🟢 本機鏡頭追蹤中';
+      showToast('本機前鏡頭 AI 右手追蹤已啟動！', '📷');
+      playClickSound(620);
+    }
+
+    function toggleCamMiniBody() {
+      document.getElementById('cam-mini-body').classList.toggle('hidden');
+    }
+
+    function setCameraViewMode(mode) {
+      APP.viewMode = mode;
+      const bSame = document.getElementById('btn-view-same');
+      const bFace = document.getElementById('btn-view-facing');
+      if (bSame && bFace) {
+        bSame.className = mode === 'same'
+          ? 'py-1.5 px-2 rounded-lg text-[11px] font-black bg-white text-emerald-700 shadow-xs transition'
+          : 'py-1.5 px-2 rounded-lg text-[11px] font-black text-slate-600 transition';
+        bFace.className = mode === 'facing'
+          ? 'py-1.5 px-2 rounded-lg text-[11px] font-black bg-white text-emerald-700 shadow-xs transition'
+          : 'py-1.5 px-2 rounded-lg text-[11px] font-black text-slate-600 transition';
+      }
+      playClickSound(500);
+    }
+
+    function onCamSettingsChange() {
+      const a = document.getElementById('chk-auto-posture');
+      const s = document.getElementById('chk-snap-6axis');
+      const w = document.getElementById('chk-left-warn');
+      const inv = document.getElementById('chk-invert-hand');
+      if (a) APP.autoPosture = a.checked;
+      if (s) APP.snap6Axis = s.checked;
+      if (w) {
+        APP.leftHandWarn = w.checked;
+        if (!APP.leftHandWarn) {
+          APP.isLeftHandDetected = false;
+          document.getElementById('left-hand-banner').classList.add('hidden');
+        }
+      }
+      if (inv) APP.invertHandedness = inv.checked;
     }
 
     // =========================================================================
@@ -4339,8 +5244,8 @@
       camera: null,
       renderer: null,
       root: null,
-      gripObj: null,
-      palmObj: null,
+      hand: null,
+      curlVal: 1,
       quat: new THREE.Quaternion(),
       initialized3D: false,
     };
@@ -4713,9 +5618,14 @@
       document.getElementById('ed-matrix-grip').classList.toggle('hidden', EDITOR.mode !== 'grip');
       document.getElementById('ed-matrix-palm').classList.toggle('hidden', EDITOR.mode !== 'palm');
 
-      if (EDITOR.gripObj && EDITOR.palmObj) {
-        EDITOR.gripObj.visible = (EDITOR.mode === 'grip');
-        EDITOR.palmObj.visible = (EDITOR.mode === 'palm');
+      if (EDITOR.hand) {
+        const tgtCurl = (EDITOR.mode === 'palm') ? 0 : 1;
+        EDITOR.curlVal = tgtCurl;
+        EDITOR.hand.fingerJoints.forEach((j) => {
+          j.mcp.rotation.x = tgtCurl * 1.48;
+          j.pip.rotation.x = tgtCurl * 1.38;
+          j.dip.rotation.x = tgtCurl * 0.92;
+        });
       }
 
       // 👍 語意按鈕
@@ -4838,6 +5748,7 @@
       EDITOR.renderer = new THREE.WebGLRenderer({ antialias: true });
       EDITOR.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       EDITOR.renderer.setSize(w, h);
+      EDITOR.renderer.outputColorSpace = THREE.SRGBColorSpace;
       wrap.insertBefore(EDITOR.renderer.domElement, wrap.firstChild);
 
       EDITOR.scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.95));
@@ -4848,12 +5759,15 @@
       // 簡易三軸線
       EDITOR.scene.add(new THREE.AxesHelper(2.6));
 
-      EDITOR.root = new THREE.Group();
-      EDITOR.gripObj = createThumbsUpHand(false, null);
-      EDITOR.palmObj = createOpenPalmHand(false);
-      EDITOR.palmObj.visible = (EDITOR.mode === 'palm');
-      EDITOR.gripObj.visible = (EDITOR.mode === 'grip');
-      EDITOR.root.add(EDITOR.gripObj, EDITOR.palmObj);
+      EDITOR.hand = buildJointedHandCore(false);
+      EDITOR.root = EDITOR.hand.group;
+      const initCurl = (EDITOR.mode === 'palm') ? 0 : 1;
+      EDITOR.curlVal = initCurl;
+      EDITOR.hand.fingerJoints.forEach((j) => {
+        j.mcp.rotation.x = initCurl * 1.48;
+        j.pip.rotation.x = initCurl * 1.38;
+        j.dip.rotation.x = initCurl * 0.92;
+      });
       EDITOR.scene.add(EDITOR.root);
 
       let dragging = false, lx = 0, ly = 0;
@@ -4881,8 +5795,17 @@
 
     function renderEditorPreviewFrame(dt) {
       if (!EDITOR.initialized3D || EDITOR.method !== 'record') return;
-      if (document.getElementById('ed-follow-phone').checked && APP.phoneConnected) {
+      if (document.getElementById('ed-follow-phone').checked && (APP.phoneConnected || APP.localCamActive)) {
         EDITOR.quat.slerp(APP.targetQuat, Math.min(1, dt * 14));
+      }
+      if (EDITOR.hand) {
+        const tgtCurl = (EDITOR.mode === 'palm') ? 0 : 1;
+        EDITOR.curlVal += (tgtCurl - EDITOR.curlVal) * Math.min(1, dt * 12);
+        EDITOR.hand.fingerJoints.forEach((j) => {
+          j.mcp.rotation.x = EDITOR.curlVal * 1.48;
+          j.pip.rotation.x = EDITOR.curlVal * 1.38;
+          j.dip.rotation.x = EDITOR.curlVal * 0.92;
+        });
       }
       EDITOR.root.quaternion.copy(EDITOR.quat);
       EDITOR.renderer.render(EDITOR.scene, EDITOR.camera);
@@ -4896,7 +5819,7 @@
     function captureEditorPose() {
       const q = EDITOR.quat;
       if (EDITOR.mode === 'grip') {
-        const t = new THREE.Vector3(0, 1, 0).applyQuaternion(q).normalize();
+        const t = new THREE.Vector3(1, 0, 0).applyQuaternion(q).normalize();
         EDITOR.recordedVectors = { thumb: [Number(t.x.toFixed(4)), Number(t.y.toFixed(4)), Number(t.z.toFixed(4))] };
         if (!EDITOR.userEditedLabel) {
           document.getElementById('ed-answer-label').value = `自訂斜角大拇指方向 ${describeVec(EDITOR.recordedVectors.thumb)}`;
@@ -5923,11 +6846,34 @@
               handlePartyJoin(conn, msg.seatNo);
             } else if (msg.type === 'party_solved') {
               handlePartySolved(conn, msg);
+            } else if (msg.type === 'hand') {
+              if (APP.partyMode) return;
+              APP.inputSource = 'phone';
+              APP.phoneInputKind = 'cam';
+              updateInputSourceBadge();
+              const q = Array.isArray(msg.q) && msg.q.length === 4
+                ? new THREE.Quaternion(msg.q[0], msg.q[1], msg.q[2], msg.q[3]).normalize()
+                : null;
+              applyTrackingPayload({
+                hasHand: Boolean(msg.hasHand),
+                isLeft: Boolean(msg.isLeftHand),
+                q,
+                posture: msg.posture,
+              });
             } else if (msg.type === 'quat' && Array.isArray(msg.q) && msg.q.length === 4) {
               if (APP.partyMode) return; // 同樂模式由各手機端本地判題，不搶控大屏 3D 手勢
               APP.inputSource = 'phone';
+              APP.phoneInputKind = 'gyro';
+              APP.isLeftHandDetected = false;
+              const warnBanner = document.getElementById('left-hand-banner');
+              if (warnBanner) warnBanner.classList.add('hidden');
               updateInputSourceBadge();
-              APP.targetQuat.set(msg.q[0], msg.q[1], msg.q[2], msg.q[3]).normalize();
+              const q = new THREE.Quaternion(msg.q[0], msg.q[1], msg.q[2], msg.q[3]).normalize();
+              if (APP.activeHandMode === 'grip') {
+                // 握拳模式手機直立頂端為 +Y_phone，新 3D 手勢大拇指為 +X_hand，需右乘 Rz(+90°) 對齊
+                q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2)).normalize();
+              }
+              APP.targetQuat.copy(q);
             } else if (msg.type === 'next_question') {
               if (!APP.partyMode) nextQuestion();
             } else if (msg.type === 'calibrated') {
@@ -6059,6 +7005,10 @@
       lastTickPct: 0,
       lastFrameMs: 0,
       loopStarted: false,
+      camActive: false,
+      camIsLeft: false,
+      camPosture: 'grip',
+      camRafId: 0,
     };
 
     function initPhoneView(roomFromUrl, isPartyFromUrl) {
@@ -6094,7 +7044,43 @@
       }
     }
 
-    async function activatePhoneController() {
+    let gyroListenerBound = false;
+    async function ensureGyroListener() {
+      let sensorGranted = true;
+      try {
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          const res = await DeviceOrientationEvent.requestPermission();
+          if (res !== 'granted') {
+            sensorGranted = false;
+            showToast('未授權陀螺儀，已自動開啟手動滑桿備援', '🕹️');
+          }
+        }
+      } catch (e) {
+        sensorGranted = false;
+      }
+
+      const isSecure = window.isSecureContext || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      if (sensorGranted && isSecure && 'DeviceOrientationEvent' in window) {
+        if (!gyroListenerBound) {
+          window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+          gyroListenerBound = true;
+        }
+        document.getElementById('phone-sensor-status').textContent = '📡 陀螺儀運作中';
+        document.getElementById('phone-sensor-status').className = 'text-xs font-bold text-emerald-600';
+        setTimeout(() => {
+          if (APP.phoneInputKind === 'gyro' && !APP.sensorReceived && !APP.phoneFallback) {
+            document.getElementById('phone-sensor-status').textContent = '⚠️ 未偵測到陀螺儀（已開放備援）';
+            document.getElementById('phone-sensor-status').className = 'text-xs font-bold text-amber-600';
+            togglePhoneFallback();
+          }
+        }, 2200);
+      } else {
+        document.getElementById('phone-sensor-status').textContent = '🕹️ 觸控滑桿備援中';
+        if (!APP.phoneFallback) togglePhoneFallback();
+      }
+    }
+
+    async function activatePhoneController(kind = 'gyro') {
       const code = document.getElementById('phone-room-input').value.trim().toUpperCase();
       if (!code) {
         showToast('請先輸入大屏顯示的 4 碼房間代碼', '⚠️');
@@ -6113,40 +7099,124 @@
 
       APP.roomCode = code;
       document.getElementById('phone-room-label').textContent = code;
-
-      let sensorGranted = true;
-      try {
-        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-          const res = await DeviceOrientationEvent.requestPermission();
-          if (res !== 'granted') {
-            sensorGranted = false;
-            showToast('未授權陀螺儀，已自動開啟手動滑桿備援', '🕹️');
-          }
-        }
-      } catch (e) {
-        sensorGranted = false;
-      }
-
-      const isSecure = window.isSecureContext || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      if (sensorGranted && isSecure && 'DeviceOrientationEvent' in window) {
-        window.addEventListener('deviceorientation', handleDeviceOrientation, true);
-        setTimeout(() => {
-          if (!APP.sensorReceived && !APP.phoneFallback) {
-            document.getElementById('phone-sensor-status').textContent = '⚠️ 未偵測到陀螺儀（已開放備援）';
-            document.getElementById('phone-sensor-status').className = 'text-xs font-bold text-amber-600';
-            togglePhoneFallback();
-          }
-        }, 2200);
-      } else {
-        document.getElementById('phone-sensor-status').textContent = '🕹️ 觸控滑桿備援中';
-        if (!APP.phoneFallback) togglePhoneFallback();
-      }
-
       APP.phoneActivated = true;
       document.getElementById('phone-start-card').classList.add('hidden');
       document.getElementById('phone-active-panel').classList.remove('hidden');
       applyPhonePartyLayout(PHONE_PARTY.active);
       connectPhoneToScreen();
+      await switchPhoneInputKind(kind);
+    }
+
+    async function switchPhoneInputKind(kind) {
+      APP.phoneInputKind = kind;
+      const bGyro = document.getElementById('btn-pinput-gyro');
+      const bCam = document.getElementById('btn-pinput-cam');
+      const camBox = document.getElementById('phone-cam-box');
+      const calCard = document.getElementById('phone-cal-card');
+
+      if (bGyro && bCam) {
+        bGyro.className = kind === 'gyro'
+          ? 'py-2 rounded-xl text-xs sm:text-sm font-black bg-white text-blue-700 shadow-xs transition'
+          : 'py-2 rounded-xl text-xs sm:text-sm font-black text-slate-600 transition';
+        bCam.className = kind === 'cam'
+          ? 'py-2 rounded-xl text-xs sm:text-sm font-black bg-white text-emerald-700 shadow-xs transition'
+          : 'py-2 rounded-xl text-xs sm:text-sm font-black text-slate-600 transition';
+      }
+
+      if (kind === 'cam') {
+        if (calCard) calCard.classList.add('hidden');
+        if (camBox) camBox.classList.remove('hidden');
+        document.getElementById('phone-sensor-status').textContent = '📷 前鏡頭 AI 追蹤中';
+        document.getElementById('phone-sensor-status').className = 'text-xs font-bold text-emerald-600';
+        await startPhoneCameraLoop();
+      } else {
+        stopPhoneCameraLoop();
+        if (camBox) camBox.classList.add('hidden');
+        if (calCard) calCard.classList.remove('hidden');
+        await ensureGyroListener();
+      }
+      playClickSound(540);
+    }
+
+    async function startPhoneCameraLoop() {
+      const videoEl = document.getElementById('phone-cam-video');
+      const canvasEl = document.getElementById('phone-cam-canvas');
+      const badgeEl = document.getElementById('phone-cam-badge');
+      if (!videoEl || !canvasEl) return;
+
+      badgeEl.textContent = '⏳ 啟動前鏡頭與 AI 模型...';
+      const [okCam, model] = await Promise.all([startCameraStream(videoEl), ensureHandLandmarker()]);
+      if (!okCam || !model) {
+        badgeEl.textContent = '⚠️ 無法開啟前鏡頭，請切換陀螺儀或滑桿';
+        return;
+      }
+
+      PHONE_PARTY.camActive = true;
+      showToast('手機前鏡頭右手追蹤已啟動！', '📷');
+
+      let lastPhoneSend = 0;
+      const tick = (now) => {
+        if (!PHONE_PARTY.camActive || APP.phoneInputKind !== 'cam') return;
+        processHandFrame(videoEl, canvasEl, now, ({ hasHand, isLeft, q, posture }) => {
+          PHONE_PARTY.camIsLeft = Boolean(isLeft);
+          if (posture) PHONE_PARTY.camPosture = posture;
+
+          if (!hasHand) {
+            badgeEl.textContent = '👋 請將右手比劃在鏡頭前';
+            badgeEl.className = 'absolute top-2.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-stone-900/90 border border-stone-700 text-xs font-black text-stone-300 whitespace-nowrap';
+          } else if (isLeft) {
+            badgeEl.textContent = '⚠️ 偵測到左手！請換右手';
+            badgeEl.className = 'absolute top-2.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-rose-600 border border-rose-300 text-xs font-black text-white whitespace-nowrap animate-pulse';
+          } else {
+            badgeEl.textContent = `✅ 右手・${posture === 'palm' ? '👋 開掌' : '👍 比讚'}`;
+            badgeEl.className = 'absolute top-2.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-emerald-600 border border-emerald-300 text-xs font-black text-white whitespace-nowrap';
+            if (q) PHONE_PARTY.currentQuat.copy(q);
+          }
+
+          if (!PHONE_PARTY.active && APP.conn && APP.conn.open && now - lastPhoneSend > 33) {
+            lastPhoneSend = now;
+            try {
+              APP.conn.send({
+                type: 'hand',
+                hasHand,
+                isLeftHand: isLeft,
+                posture,
+                q: q ? [Number(q.x.toFixed(4)), Number(q.y.toFixed(4)), Number(q.z.toFixed(4)), Number(q.w.toFixed(4))] : null,
+              });
+            } catch (e) {}
+          }
+        });
+        PHONE_PARTY.camRafId = requestAnimationFrame(tick);
+      };
+      PHONE_PARTY.camRafId = requestAnimationFrame(tick);
+    }
+
+    function stopPhoneCameraLoop() {
+      PHONE_PARTY.camActive = false;
+      PHONE_PARTY.camIsLeft = false;
+      if (PHONE_PARTY.camRafId) {
+        cancelAnimationFrame(PHONE_PARTY.camRafId);
+        PHONE_PARTY.camRafId = 0;
+      }
+      stopCameraStream();
+    }
+
+    function togglePhoneCamView() {
+      const next = APP.viewMode === 'same' ? 'facing' : 'same';
+      setCameraViewMode(next);
+      document.getElementById('btn-phone-cam-view').textContent = next === 'same' ? '視角：同向' : '視角：直視';
+    }
+
+    function togglePhoneCamSnap() {
+      APP.snap6Axis = !APP.snap6Axis;
+      document.getElementById('btn-phone-cam-snap').textContent = APP.snap6Axis ? '6軸磁吸：開' : '6軸磁吸：關';
+      playClickSound(500);
+    }
+
+    function togglePhoneCamInvert() {
+      APP.invertHandedness = !APP.invertHandedness;
+      document.getElementById('btn-phone-cam-inv').textContent = APP.invertHandedness ? '鏡像反轉：開' : '鏡像反轉：關';
+      playClickSound(500);
     }
 
     function applyPhonePartyLayout(isParty) {
@@ -6340,13 +7410,17 @@
       const tol = r.toleranceDeg || 25;
       const holdTarget = r.holdTargetSec || 0.6;
       const q = PHONE_PARTY.currentQuat;
+      const usingCam = APP.phoneInputKind === 'cam';
+      const camBlockedLeft = usingCam && PHONE_PARTY.camIsLeft;
+      const postureMatch = !usingCam || (PHONE_PARTY.camPosture === r.mode);
       let aligned = false;
 
       if (r.mode === 'grip') {
-        const curT = new THREE.Vector3(0, 1, 0).applyQuaternion(q).normalize();
+        const localThumb = usingCam ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+        const curT = localThumb.applyQuaternion(q).normalize();
         const tgtT = new THREE.Vector3(...r.targetThumb).normalize();
         const deg = THREE.MathUtils.radToDeg(curT.angleTo(tgtT));
-        aligned = deg <= tol;
+        aligned = (deg <= tol) && !camBlockedLeft && postureMatch;
         const degEl = document.getElementById('phone-local-grip-deg');
         degEl.textContent = aligned ? `✅ ${Math.round(deg)}°` : `${Math.round(deg)}°`;
         degEl.className = aligned ? 'font-mono text-lg font-black text-emerald-600' : 'font-mono text-lg font-black text-blue-700';
@@ -6358,7 +7432,7 @@
         const angB = THREE.MathUtils.radToDeg(curB.angleTo(new THREE.Vector3(...r.targetB).normalize()));
         const angF = THREE.MathUtils.radToDeg(curF.angleTo(new THREE.Vector3(...r.targetF).normalize()));
         const okI = angI <= tol, okB = angB <= tol, okF = angF <= tol;
-        aligned = okI && okB && okF;
+        aligned = okI && okB && okF && !camBlockedLeft && postureMatch;
 
         const paint = (id, label, deg, ok) => {
           const el = document.getElementById(id);
@@ -6383,7 +7457,10 @@
       const pct = Math.round(ratio * 100);
       document.getElementById('phone-lock-bar').style.width = `${pct}%`;
       document.getElementById('phone-lock-pct').textContent = `${pct}%`;
-      document.getElementById('phone-lock-label').textContent = aligned ? '🎯 對準中！保持穩定...' : '轉動手機對準目標方向...';
+      document.getElementById('phone-lock-label').textContent = camBlockedLeft
+        ? '⚠️ 偵測到左手！請改用右手'
+        : (!postureMatch ? (r.mode === 'grip' ? '⚠️ 請握拳比讚 👍！' : '⚠️ 請張開五指 👋！')
+          : (aligned ? '🎯 對準中！保持穩定...' : (usingCam ? '對著鏡頭擺出正確右手方向...' : '轉動手機對準目標方向...')));
 
       if (pct >= PHONE_PARTY.lastTickPct + 33 && pct < 98) {
         PHONE_PARTY.lastTickPct = pct;
@@ -6487,6 +7564,7 @@
 
     // W3C DeviceOrientationEvent -> 精準四元數 -> 相對歸零 q_rel = q_cal^{-1} * q_current
     function handleDeviceOrientation(ev) {
+      if (APP.phoneInputKind !== 'gyro') return;
       if (ev.alpha === null || ev.beta === null || ev.gamma === null) return;
       APP.sensorReceived = true;
       if (APP.phoneFallback) return;
@@ -6804,7 +7882,7 @@
     // =========================================================================
     // 16. 應用程式進入點
     // =========================================================================
-    window.onload = function () {
+    function bootApp() {
       const params = new URLSearchParams(window.location.search);
       const role = params.get('role');
       const room = params.get('room');
@@ -6831,7 +7909,105 @@
 
         requestAnimationFrame(animate);
       }
-    };
+    }
+
+    // 匯出所有 HTML 內嵌事件函式與全域狀態至 window（<script type="module"> 作用域隔離保護）
+    Object.assign(window, {
+      APP,
+      activatePhoneController,
+      applyCrop,
+      calibratePhoneQuaternion,
+      cancelCropMode,
+      captureEditorPose,
+      clearAllPaperQuestions,
+      clearEditorImage,
+      closeDeckManager,
+      closeImageLightbox,
+      closePodiumModal,
+      closeQrModal,
+      closeQuestionEditor,
+      copyPhoneUrl,
+      deletePaperQuestion,
+      demoCorrectPose,
+      dismissCorrectOverlay,
+      endPartyRoundAndReveal,
+      exportDeckJson,
+      exportPartyCsv,
+      getCurrentPaperQuestion,
+      handleEditorFileInput,
+      handleJsonImport,
+      handlePhoneCameraSelect,
+      hidePhoneCorrectBanner,
+      jumpToPaperQuestion,
+      loadSamplePaperQuestions,
+      movePaperQuestion,
+      nextQuestion,
+      onCamSettingsChange,
+      onPhoneFallbackInput,
+      onSettingsChange,
+      onSimSliderChange,
+      openDeckManager,
+      openImageLightbox,
+      openPodiumModal,
+      openQrModal,
+      openQuestionEditor,
+      partyNextAndStart,
+      phoneConfirmNext,
+      prevQuestion,
+      promptPhonePhotoTransfer,
+      randomQuestion,
+      reconnectPhoneToScreen,
+      regenerateRoom,
+      renderDeckList,
+      resetCameraView,
+      resetCurrentQuestionAttempt,
+      resetEditorPreviewPose,
+      resetPartyScores,
+      resetPhoneFallback,
+      resetSimOrientation,
+      rollHandAroundThumb90,
+      rotateEditorImage,
+      rotatePhonePhoto,
+      saveEditorQuestion,
+      selectFreeRule,
+      sendPhoneNextQuestion,
+      sendPhotoToScreen,
+      set2DCategory,
+      setCameraViewMode,
+      setCanvasDragMode,
+      setEditorAskTarget,
+      setEditorMethod,
+      setEditorMode,
+      setEditorThumbMeaning,
+      startCropMode,
+      startPartyRound,
+      submitQuickSeatNo,
+      switchAppSection,
+      switchBuiltinMode,
+      switchPartyTab,
+      switchPhoneInputKind,
+      switchPhoneTab,
+      toggleCamMiniBody,
+      toggleGhostHand,
+      toggleLocalCamera,
+      toggleMute,
+      togglePartyMode,
+      togglePhoneCamInvert,
+      togglePhoneCamSnap,
+      togglePhoneCamView,
+      togglePhoneFallback,
+      toggleQrModal,
+      toggleSettingsPopover,
+      toggleSimBody,
+      triggerJsonImport,
+      updateDeckName,
+    });
+
+    if (document.readyState === 'complete') {
+      bootApp();
+    } else {
+      window.addEventListener('load', bootApp);
+    }
   </script>
 </body>
 </html>
