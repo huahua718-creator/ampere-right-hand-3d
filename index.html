@@ -174,18 +174,24 @@
           </div>
         </div>
 
-        <!-- 主系統雙模式切換：內建 3D 題庫 vs 紙本試題自訂模式 -->
+        <!-- 主系統三模式切換：內建 3D 題庫 / 2D 經典題庫 / 紙本試題自訂 -->
         <div class="flex items-center gap-2 flex-wrap">
           <div class="flex items-center bg-[#f1ede4] p-1 rounded-2xl border border-[#e5e0d5]">
             <button id="btn-view-builtin" onclick="switchAppSection('builtin')"
-              class="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center gap-1.5 bg-slate-900 text-white shadow-xs">
+              class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center gap-1.5 bg-slate-900 text-white shadow-xs">
               <span>🎓</span>
-              <span>內建 3D 題庫</span>
+              <span>3D 題庫</span>
+            </button>
+            <button id="btn-view-bank2d" onclick="switchAppSection('bank2d')"
+              class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+              <span>📐</span>
+              <span>2D 經典題庫</span>
+              <span class="px-1.5 py-0.5 rounded-md text-[11px] bg-blue-100 text-blue-800 font-black">16</span>
             </button>
             <button id="btn-view-paper" onclick="switchAppSection('paper')"
-              class="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+              class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
               <span>📄</span>
-              <span>紙本試題自訂</span>
+              <span>紙本自訂</span>
               <span id="paper-count-pill" class="px-1.5 py-0.5 rounded-md text-[11px] bg-amber-100 text-amber-800 font-black">0</span>
             </button>
           </div>
@@ -373,7 +379,111 @@
           </div>
         </div>
 
-        <!-- [B] 紙本試題自訂模式左側主區（寬度約 58%，專為教室投影優化） -->
+        <!-- [B] 2D 經典題庫主區（左 58% 高對比 2D 平面試題 + . 穿出 / × 穿入圖解） -->
+        <div id="bank2d-left-content" class="hidden flex-1 flex flex-col bg-white rounded-3xl border-2 border-[#e5e0d5] shadow-sm overflow-hidden">
+
+          <!-- 頂部分類篩選與符號圖例列 -->
+          <div class="px-4 sm:px-5 py-3 bg-[#faf8f4] border-b border-[#e5e0d5] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="b2d-cat-all" onclick="set2DCategory('all')"
+                class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black bg-slate-900 text-white transition">全部 (16)</button>
+              <button id="b2d-cat-grip" onclick="set2DCategory('grip')"
+                class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-[#dcd6c8] text-slate-700 hover:bg-slate-100 transition">👍 導線・線圈・磁針</button>
+              <button id="b2d-cat-force" onclick="set2DCategory('force')"
+                class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-[#dcd6c8] text-slate-700 hover:bg-slate-100 transition">👋 導線與馬達受力</button>
+              <button id="b2d-cat-particle" onclick="set2DCategory('particle')"
+                class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-[#dcd6c8] text-slate-700 hover:bg-slate-100 transition">⚡ 粒子偏轉・反推</button>
+            </div>
+            <!-- 醒目 2D 符號圖例（. 穿出 / × 穿入） -->
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-black">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full border-2 border-emerald-600 bg-white text-emerald-700 text-base leading-none">•</span>
+                穿出紙面
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full border-2 border-indigo-600 bg-white text-indigo-700 text-xs leading-none">×</span>
+                穿入紙面
+              </span>
+            </div>
+          </div>
+
+          <!-- 題目主體 -->
+          <div class="flex-1 flex flex-col p-4 sm:p-5 gap-3.5 min-h-0">
+            <!-- 題號、分類與手勢模式徽章 -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="b2d-mode-badge" class="px-3 py-1 rounded-xl text-xs sm:text-sm font-black bg-blue-600 text-white shadow-xs">
+                  👍 安培右手定則（握拳）
+                </span>
+                <span id="b2d-tag-badge" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-amber-50 text-amber-800 border border-amber-200">
+                  會考經典
+                </span>
+                <h2 id="b2d-title" class="text-lg sm:text-xl lg:text-2xl font-black text-slate-900 leading-tight">
+                  長直導線電流穿出（.）與磁針偏轉
+                </h2>
+              </div>
+              <span id="b2d-counter" class="px-3 py-1 rounded-xl bg-slate-900 text-white font-black text-xs sm:text-sm shrink-0">
+                第 1 / 16 題
+              </span>
+            </div>
+
+            <!-- 2D 高解析向量試題圖（SVG 動態繪製，答對時即時亮起正解圖層） -->
+            <div id="b2d-svg-wrap" class="bg-white rounded-2xl border-2 border-slate-200 shadow-inner p-2 sm:p-3 flex items-center justify-center min-h-[220px] sm:min-h-[260px]">
+              <!-- 由 render2DSvg() 動態產生高對比 SVG -->
+            </div>
+
+            <!-- 題幹文字 -->
+            <div id="b2d-stem" class="text-base sm:text-lg font-extrabold text-slate-900 leading-relaxed bg-[#faf8f4] px-4 py-3 rounded-2xl border border-[#ece7dc]">
+              題目敘述...
+            </div>
+
+            <!-- 四個選擇題選項（未答對前作答思考；答對瞬間正解亮翠綠！） -->
+            <div id="b2d-choices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+
+            <!-- 作答狀態與詳解橫幅 -->
+            <div id="b2d-answer-banner" class="rounded-2xl border-2 border-amber-200 bg-amber-50/75 px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-all">
+              <div class="flex items-start gap-2.5 flex-1 min-w-[220px]">
+                <span id="b2d-answer-icon" class="text-2xl shrink-0">🎯</span>
+                <div>
+                  <div id="b2d-answer-heading" class="text-sm sm:text-base font-black text-amber-900">
+                    請以右側 3D 右手（或手機體感）擺出正確方向！
+                  </div>
+                  <div id="b2d-answer-explain" class="text-xs sm:text-sm font-semibold text-amber-800/90 mt-0.5 leading-relaxed">
+                    對準方向維持即自動揭曉正確選項與詳解
+                  </div>
+                </div>
+              </div>
+              <div id="b2d-answer-pill" class="hidden px-4 py-2 rounded-2xl bg-emerald-600 text-white font-black text-base sm:text-lg shadow-md shrink-0">
+                答案 (A)
+              </div>
+            </div>
+
+            <!-- 底部換題與示範列 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 mt-auto">
+              <div class="flex items-center gap-2">
+                <button onclick="prevQuestion()" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-sm transition">
+                  ← 上一題
+                </button>
+                <button onclick="randomQuestion()" class="px-3.5 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-extrabold text-sm transition">
+                  🎲 隨機
+                </button>
+                <button onclick="nextQuestion()" class="px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-sm shadow-sm transition">
+                  下一題 →
+                </button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="resetCurrentQuestionAttempt()" class="px-3.5 py-2.5 rounded-2xl bg-[#f1ede4] hover:bg-[#e7e1d3] text-slate-700 font-bold text-xs sm:text-sm transition">
+                  🔄 重置
+                </button>
+                <button onclick="demoCorrectPose()" class="px-4 py-2.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-extrabold text-xs sm:text-sm transition">
+                  ✨ 教師示範解答
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- [C] 紙本試題自訂模式左側主區（寬度約 58%，專為教室投影優化） -->
         <div id="paper-left-content" class="hidden flex-1 flex flex-col bg-white rounded-3xl border-2 border-[#e5e0d5] shadow-sm overflow-hidden">
 
           <!-- 紙本模式頂部題組工具列 -->
@@ -503,8 +613,8 @@
             <div id="stage-coord-legend" class="pointer-events-auto flex items-center gap-2 bg-white/92 backdrop-blur px-3 py-1.5 rounded-2xl border border-[#e5e0d5] shadow-xs text-xs sm:text-sm font-extrabold text-slate-700">
               <span>↑上</span>
               <span>→右</span>
-              <span class="text-emerald-700">⊙射出</span>
-              <span class="text-indigo-700">⊗射入</span>
+              <span class="text-emerald-700">⊙(•)穿出</span>
+              <span class="text-indigo-700">⊗(×)穿入</span>
             </div>
 
             <div class="pointer-events-auto flex items-center gap-1 bg-white/92 backdrop-blur p-1 rounded-2xl border border-[#e5e0d5] shadow-xs">
@@ -1508,16 +1618,546 @@
     ];
 
     // =========================================================================
+    // 1.5 2D 經典平面題庫（16 題會考／段考／學測高頻題，統一使用 . 穿出紙面、× 穿入紙面）
+    // =========================================================================
+    const QUESTIONS_2D = [
+      // --- 分類 1：👍 導線・線圈・磁針（7 題） ---
+      {
+        id: 'd2_1', cat: 'grip', tag: '會考經典・磁針偏轉', mode: 'grip', thumbMeaning: 'I',
+        title: '垂直導線電流穿出（.）與右側磁針',
+        stem: '如圖所示，長直導線垂直紙面且通有「穿出紙面（.）」的電流 I，在其正右方 P 點放置一磁針。請用右手 👍 比出電流方向，並判斷磁針 N 極指向何方？',
+        diagram: 'wire_dot_compass_right',
+        targetThumb: DIRS.OUT.vec,
+        choices: ['(A) 向上 ↑（北方）', '(B) 向下 ↓（南方）', '(C) 向左 ←（西方）', '(D) 向右 →（東方）'],
+        correctIdx: 0,
+        answerBadge: '答案 (A) 向上 ↑',
+        answerSummary: '電流穿出紙面（.）→ 磁力線逆時針環繞 → 右側 P 點磁場向上 ↑',
+        explanation: '依安培右手定則：右手大拇指指向自己（穿出紙面 .），四指呈「逆時針」方向環繞，故導線右側 P 點切線磁場向上，磁針 N 極指向 (A) 上方 ↑！'
+      },
+      {
+        id: 'd2_2', cat: 'grip', tag: '段考必考・磁針偏轉', mode: 'grip', thumbMeaning: 'I',
+        title: '垂直導線電流穿入（×）與下方磁針',
+        stem: '如圖所示，長直導線垂直紙面且電流 I「穿入紙面（×）」，請用右手 👍 對準電流方向，判斷導線正下方 Q 點處的磁場方向為何？',
+        diagram: 'wire_cross_compass_bottom',
+        targetThumb: DIRS.IN.vec,
+        choices: ['(A) 向右 →', '(B) 向左 ←', '(C) 向上 ↑', '(D) 向下 ↓'],
+        correctIdx: 1,
+        answerBadge: '答案 (B) 向左 ←',
+        answerSummary: '電流穿入紙面（×）→ 磁力線順時針環繞 → 下方 Q 點磁場向左 ←',
+        explanation: '右手大拇指指向紙面內（×），四指自然呈「順時針」環繞；在導線正下方 Q 點處切線方向指向左方，故答案為 (B) 向左 ←！'
+      },
+      {
+        id: 'd2_3', cat: 'grip', tag: '會考高頻・兩側磁場', mode: 'grip', thumbMeaning: 'I',
+        title: '長直導線電流向上：左右兩側磁場符號',
+        stem: '如圖，紙面上一長直導線通有向上（↑）的穩定電流 I，則導線左側 A 點與右側 B 點的磁場方向分別為何？',
+        diagram: 'wire_up_AB',
+        targetThumb: DIRS.UP.vec,
+        choices: [
+          '(A) A 點穿出（.）、B 點穿入（×）',
+          '(B) A 點穿入（×）、B 點穿出（.）',
+          '(C) 兩側皆為穿出（.）',
+          '(D) 兩側皆為穿入（×）'
+        ],
+        correctIdx: 0,
+        answerBadge: '答案 (A) 左 . 右 ×',
+        answerSummary: '大拇指向上 ↑ → 左側 A 點磁場穿出紙面（.），右側 B 點穿入紙面（×）',
+        explanation: '右手握住導線且大拇指朝上（電流 I），四指在導線右側鑽入紙面（×），繞過背面後由導線左側穿出紙面（.），故選 (A)！'
+      },
+      {
+        id: 'd2_4', cat: 'grip', tag: '段考基礎・水平導線', mode: 'grip', thumbMeaning: 'I',
+        title: '水平導線電流向右，求下方 P 點磁場',
+        stem: '如圖，水平長直導線通有向右（→）的電流 I，請以右手 👍 比出電流方向，並判斷導線正下方 P 點處的磁場方向為何？',
+        diagram: 'wire_right_P_below',
+        targetThumb: DIRS.RIGHT.vec,
+        choices: ['(A) 穿出紙面（.）', '(B) 穿入紙面（×）', '(C) 向上 ↑', '(D) 向左 ←'],
+        correctIdx: 1,
+        answerBadge: '答案 (B) 穿入 ×',
+        answerSummary: '大拇指向右 → → 導線上方磁場穿出（.），下方 P 點磁場穿入（×）',
+        explanation: '右手大拇指向右指著電流 I，四指在導線上方從紙面穿出（.），在導線下方鑽入紙面（×），因此 P 點磁場方向為 (B) 穿入紙面 ×！'
+      },
+      {
+        id: 'd2_5', cat: 'grip', tag: '會考經典・圓形線圈', mode: 'grip', thumbMeaning: 'B',
+        title: '圓形載流線圈：順時針電流求圓心磁場',
+        stem: '如圖，平放於紙面的單匝圓形線圈通有「順時針 ↻」方向的電流 I，請問圓心 O 點處的磁場方向為何？',
+        diagram: 'coil_cw',
+        targetThumb: DIRS.IN.vec,
+        choices: ['(A) 穿出紙面（.）', '(B) 穿入紙面（×）', '(C) 向上 ↑', '(D) 向右 →'],
+        correctIdx: 1,
+        answerBadge: '答案 (B) 穿入 ×',
+        answerSummary: '四指順時針彎曲（I）→ 大拇指（B）指向穿入紙面（×）',
+        explanation: '圓形線圈適用安培右手定則：右手四指沿著順時針電流方向彎曲，大拇指垂直指向紙面內（×），故圓心磁場為 (B) 穿入紙面 ×！'
+      },
+      {
+        id: 'd2_6', cat: 'grip', tag: '段考經典・圓形線圈', mode: 'grip', thumbMeaning: 'B',
+        title: '圓形載流線圈：逆時針電流求圓心磁場',
+        stem: '如圖，紙面上一圓形線圈改通「逆時針 ↺」方向的電流 I，請問圓心 O 點處的磁場 B 方向為何？',
+        diagram: 'coil_ccw',
+        targetThumb: DIRS.OUT.vec,
+        choices: ['(A) 穿出紙面（.）', '(B) 穿入紙面（×）', '(C) 向下 ↓', '(D) 向左 ←'],
+        correctIdx: 0,
+        answerBadge: '答案 (A) 穿出 .',
+        answerSummary: '四指逆時針彎曲（I）→ 大拇指（B）指向穿出紙面（.）',
+        explanation: '右手四指順著逆時針電流彎曲，大拇指垂直穿出紙面（.）指向自己，此面相當於 N 極，故選 (A)！'
+      },
+      {
+        id: 'd2_7', cat: 'grip', tag: '高中／資優・螺線管剖面', mode: 'grip', thumbMeaning: 'B',
+        title: '螺線管縱剖面（上 . 下 ×）判斷 N 極',
+        stem: '如圖為水平螺線管的 2D 縱剖面：上方導線電流「穿出紙面（.）」、下方導線電流「穿入紙面（×）」。請問螺線管內部磁場（N 極）指向何方？',
+        diagram: 'solenoid_dot_top_cross_bottom',
+        targetThumb: DIRS.RIGHT.vec,
+        choices: ['(A) 向右 →（右端為 N 極）', '(B) 向左 ←（左端為 N 極）', '(C) 穿出紙面（.）', '(D) 穿入紙面（×）'],
+        correctIdx: 0,
+        answerBadge: '答案 (A) 向右 → (N極)',
+        answerSummary: '上方穿出（.）、正面往下流、下方穿入（×）→ 大拇指向右 →（右端為 N 極）',
+        explanation: '電流在上方穿出紙面（.）、繞過正面往下流再從下方穿入紙面（×）；右手四指順此方向握住螺線管，大拇指自然指向 (A) 右方 →（右端為 N 極）！'
+      },
+
+      // --- 分類 2：👋 載流導線與馬達受力（5 題，全部嚴格滿足 F = I × B） ---
+      {
+        id: 'd2_8', cat: 'force', tag: '會考必考・開掌受力', mode: 'palm', askTarget: 'F',
+        title: '穿入磁場（×）中的水平載流導線受力',
+        stem: '如圖，均勻磁場 B 垂直「穿入紙面（×）」，一水平導線通有向右（→）的電流 I，請問導線所受磁力 F 的方向為何？',
+        diagram: 'force_Iright_Bcross',
+        dirI: DIRS.RIGHT, dirB: DIRS.IN, dirF: DIRS.UP,
+        choices: ['(A) 向上 ↑', '(B) 向下 ↓', '(C) 穿出紙面（.）', '(D) 穿入紙面（×）'],
+        correctIdx: 0,
+        answerBadge: '答案 (A) 受力向上 ↑',
+        answerSummary: '大拇指 I（→）× 四指 B（× 穿入）＝ 掌心 F（↑ 向上）',
+        explanation: '伸出右手開掌 👋：大拇指指向電流方向（右 →），四指指向磁場方向（穿入紙面 ×），掌心朝上，故導線受力方向為 (A) 向上 ↑！'
+      },
+      {
+        id: 'd2_9', cat: 'force', tag: '段考必考・穿出磁場', mode: 'palm', askTarget: 'F',
+        title: '穿出磁場（.）中的鉛直載流導線受力',
+        stem: '如圖，空間中存在均勻「穿出紙面（.）」的磁場 B，一鉛直導線通有向上（↑）的電流 I，請問導線所受磁力 F 方向為何？',
+        diagram: 'force_Iup_Bdot',
+        dirI: DIRS.UP, dirB: DIRS.OUT, dirF: DIRS.RIGHT,
+        choices: ['(A) 向左 ←', '(B) 向右 →', '(C) 向上 ↑', '(D) 向下 ↓'],
+        correctIdx: 1,
+        answerBadge: '答案 (B) 受力向右 →',
+        answerSummary: '大拇指 I（↑）× 四指 B（. 穿出）＝ 掌心 F（→ 向右）',
+        explanation: '右手開掌 👋：大拇指朝上（電流 I），四指指向自己（穿出紙面 .），此時掌心明確推向右側，故導線受力為 (B) 向右 →！'
+      },
+      {
+        id: 'd2_10', cat: 'force', tag: '會考經典・磁鐵與導線', mode: 'palm', askTarget: 'F',
+        title: 'N 左 S 右磁極間：穿入電流（×）受力',
+        stem: '如圖，磁鐵 N 極在左、S 極在右（磁場 B 向右 →），中央導線通有「穿入紙面（×）」的電流 I，請問導線所受磁力 F 方向為何？',
+        diagram: 'magnet_NS_Icross',
+        dirI: DIRS.IN, dirB: DIRS.RIGHT, dirF: DIRS.DOWN,
+        choices: ['(A) 向上 ↑', '(B) 向下 ↓', '(C) 向左 ←', '(D) 向右 →'],
+        correctIdx: 1,
+        answerBadge: '答案 (B) 受力向下 ↓',
+        answerSummary: '大拇指 I（× 穿入）× 四指 B（→ 向右）＝ 掌心 F（↓ 向下）',
+        explanation: '磁場由 N 極指向 S 極（向右 →）。右手大拇指指進紙面（電流 ×），四指指向右方（磁場 B），掌心自然朝下，故選 (B) 向下 ↓！'
+      },
+      {
+        id: 'd2_11', cat: 'force', tag: '會考大魔王・馬達線圈', mode: 'palm', askTarget: 'F',
+        title: '直流馬達線圈：左側導線 AB 的受力方向',
+        stem: '如圖為直流電動機（馬達）線圈平面圖，磁場 B 由左（N）指向右（S）。當左側導線 AB 通有向上（↑）電流時，AB 段所受磁力方向為何？',
+        diagram: 'motor_coil_AB',
+        dirI: DIRS.UP, dirB: DIRS.RIGHT, dirF: DIRS.IN,
+        choices: ['(A) 穿出紙面（.）', '(B) 穿入紙面（×）', '(C) 向上 ↑', '(D) 向左 ←'],
+        correctIdx: 1,
+        answerBadge: '答案 (B) 穿入 ×',
+        answerSummary: 'AB 段：大拇指 I（↑）× 四指 B（→）＝ 掌心 F（× 穿入紙面）',
+        explanation: '對左側 AB 導線使用右手開掌定則：大拇指向上（I）、四指向右（B），掌心朝向紙面內（×）！同時右側 CD 段受力穿出（.），形成旋轉力矩！'
+      },
+      {
+        id: 'd2_12', cat: 'force', tag: '段考延伸・平行導線', mode: 'palm', askTarget: 'F',
+        title: '兩平行同向電流導線：右側導線 B 受力',
+        stem: '如圖，平行導線 A、B 皆通有向上（↑）電流。導線 A 在導線 B 處產生「穿入紙面（×）」的磁場，請問導線 B 受到的磁力方向為何？',
+        diagram: 'parallel_wires_same',
+        dirI: DIRS.UP, dirB: DIRS.IN, dirF: DIRS.LEFT,
+        choices: ['(A) 向左 ←（兩導線相吸）', '(B) 向右 →（兩導線相斥）', '(C) 穿出紙面（.）', '(D) 穿入紙面（×）'],
+        correctIdx: 0,
+        answerBadge: '答案 (A) 向左 ← 相吸',
+        answerSummary: '導線 B：大拇指 I（↑）× 四指 B（× 穿入）＝ 掌心 F（← 向左相吸）',
+        explanation: '導線 A 在右側產生穿入紙面（×）的磁場；對導線 B 用右手開掌：大拇指向上（I）、四指穿入（×），掌心指向左方 ←，證明「同向電流互相吸引」！'
+      },
+
+      // --- 分類 3：⚡ 帶電粒子偏轉・反向推算（4 題，全部嚴格滿足 F = I × B） ---
+      {
+        id: 'd2_13', cat: 'particle', tag: '高中必考・正電荷偏轉', mode: 'palm', askTarget: 'F',
+        title: '質子（p⁺）向右射入穿入磁場（×）',
+        stem: '如圖，帶正電的質子（p⁺）以水平向右的速度 v 射入「穿入紙面（×）」的均勻磁場中，進入瞬間質子所受磁力與偏轉方向為何？',
+        diagram: 'particle_proton_right_Bcross',
+        dirI: DIRS.RIGHT, dirB: DIRS.IN, dirF: DIRS.UP,
+        choices: ['(A) 向上 ↑ 偏轉', '(B) 向下 ↓ 偏轉', '(C) 穿出紙面（.）', '(D) 等速直線前進'],
+        correctIdx: 0,
+        answerBadge: '答案 (A) 向上 ↑ 偏轉',
+        answerSummary: '正電荷等效電流向右（→）× 磁場穿入（×）＝ 勞侖茲力向上 ↑',
+        explanation: '質子帶正電，等效電流方向與運動方向相同（向右 →）；四指指向穿入磁場（×），掌心朝上，故質子進入磁場後將「(A) 向上 ↑ 偏轉」！'
+      },
+      {
+        id: 'd2_14', cat: 'particle', tag: '學測大陷阱・電子偏轉', mode: 'palm', askTarget: 'F',
+        title: '電子（e⁻）向右射入穿入磁場（×）',
+        stem: '【陷阱題！】如圖，帶負電的電子（e⁻）水平向右射入「穿入紙面（×）」的均勻磁場！注意：負電荷等效電流方向與運動方向相反（大拇指朝左 ←），請問電子受磁力向何方偏轉？',
+        diagram: 'particle_electron_right_Bcross',
+        dirI: DIRS.LEFT, dirB: DIRS.IN, dirF: DIRS.DOWN,
+        choices: ['(A) 向上 ↑ 偏轉', '(B) 向下 ↓ 偏轉', '(C) 穿出紙面（.）', '(D) 穿入紙面（×）'],
+        correctIdx: 1,
+        answerBadge: '答案 (B) 向下 ↓ 偏轉',
+        answerSummary: '電子向右 ＝ 等效電流向左（←）× 磁場穿入（×）＝ 受力向下 ↓',
+        explanation: '必考陷阱！電子帶負電，向右運動等效於「向左 ←」的電流！右手大拇指向左（←）、四指指向紙面內（×），掌心朝下，故電子會 (B) 向下 ↓ 偏轉！'
+      },
+      {
+        id: 'd2_15', cat: 'particle', tag: '段考進階・反向求磁場', mode: 'palm', askTarget: 'B',
+        title: '反向推算：已知電流向左、受力向上，求磁場 B',
+        stem: '如圖，水平導線通有向左（←）的電流 I，在均勻磁場中受到向上（↑）的磁力 F，請反推該空間的磁場 B 方向為何？',
+        diagram: 'reverse_find_B',
+        dirI: DIRS.LEFT, dirB: DIRS.OUT, dirF: DIRS.UP,
+        choices: ['(A) 穿出紙面（.）', '(B) 穿入紙面（×）', '(C) 向右 →', '(D) 向下 ↓'],
+        correctIdx: 0,
+        answerBadge: '答案 (A) 磁場穿出 .',
+        answerSummary: '大拇指 I（←）且掌心 F（↑）→ 四指 B 必然指向穿出紙面（.）',
+        explanation: '先將右手大拇指向左（電流 I），再轉動手腕讓掌心朝上（受力 F），此時四指正好垂直穿出紙面指向自己（.），故磁場方向為 (A) 穿出紙面 .！'
+      },
+      {
+        id: 'd2_16', cat: 'particle', tag: '段考進階・反向求電流', mode: 'palm', askTarget: 'I',
+        title: '反向推算：已知磁場穿出（.）、受力向上，求電流 I',
+        stem: '如圖，水平導線置於「穿出紙面（.）」的均勻磁場 B 中，受到向上（↑）的磁力 F，請問導線內的電流 I 流向為何？',
+        diagram: 'reverse_find_I',
+        dirI: DIRS.LEFT, dirB: DIRS.OUT, dirF: DIRS.UP,
+        choices: ['(A) 向右 →', '(B) 向左 ←', '(C) 向上 ↑', '(D) 向下 ↓'],
+        correctIdx: 1,
+        answerBadge: '答案 (B) 電流向左 ←',
+        answerSummary: '四指 B（. 穿出）且掌心 F（↑）→ 大拇指 I 必然指向左方 ←',
+        explanation: '將右手四指指向自己（穿出紙面 .），同時讓掌心朝上（受力 F），大拇指自然指向左方，故導線電流方向為 (B) 向左 ←！'
+      }
+    ];
+
+    // =========================================================================
+    // 1.6 高解析 2D 平面試題 SVG 繪製引擎（統一採用 . 穿出紙面、× 穿入紙面）
+    // =========================================================================
+    function render2DSvg(q, solved = false) {
+      const C_I = '#ea580c';   // 電流紅橘
+      const C_B = '#2563eb';   // 磁場藍
+      const C_F = '#059669';   // 受力翠綠
+      const C_E = '#7c3aed';   // 電子紫
+
+      // 穿出紙面圓點符號 (.)
+      const symDot = (cx, cy, r = 18, color = C_B, fillBg = '#ffffff') => `
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fillBg}" stroke="${color}" stroke-width="3.2"/>
+        <circle cx="${cx}" cy="${cy}" r="${Math.max(4.5, r * 0.34)}" fill="${color}"/>
+      `;
+
+      // 穿入紙面叉叉符號 (×)
+      const symCross = (cx, cy, r = 18, color = C_B, fillBg = '#ffffff') => {
+        const d = r * 0.56;
+        return `
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fillBg}" stroke="${color}" stroke-width="3.2"/>
+          <line x1="${cx - d}" y1="${cy - d}" x2="${cx + d}" y2="${cy + d}" stroke="${color}" stroke-width="3.4" stroke-linecap="round"/>
+          <line x1="${cx + d}" y1="${cy - d}" x2="${cx - d}" y2="${cy + d}" stroke="${color}" stroke-width="3.4" stroke-linecap="round"/>
+        `;
+      };
+
+      // 純格點背景（不加外圈的經典 × / . 磁場陣列，閱讀更像考卷！）
+      const fieldGrid = (type, x1 = 90, x2 = 590, y1 = 42, y2 = 238, cols = 6, rows = 3) => {
+        let s = '';
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x = x1 + (cols > 1 ? ((x2 - x1) * c) / (cols - 1) : 0);
+            const y = y1 + (rows > 1 ? ((y2 - y1) * r) / (rows - 1) : 0);
+            if (type === 'cross') {
+              s += `<line x1="${x-10}" y1="${y-10}" x2="${x+10}" y2="${y+10}" stroke="${C_B}" stroke-width="3" stroke-linecap="round" opacity="0.58"/>
+                    <line x1="${x+10}" y1="${y-10}" x2="${x-10}" y2="${y+10}" stroke="${C_B}" stroke-width="3" stroke-linecap="round" opacity="0.58"/>`;
+            } else {
+              s += `<circle cx="${x}" cy="${y}" r="5.5" fill="${C_B}" opacity="0.65"/>
+                    <circle cx="${x}" cy="${y}" r="12" fill="none" stroke="${C_B}" stroke-width="1.8" opacity="0.35"/>`;
+            }
+          }
+        }
+        return s;
+      };
+
+      // 帶箭頭向量線段
+      const arrow = (x1, y1, x2, y2, color, width = 6, markerId = 'arr-orange') =>
+        `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" marker-end="url(#${markerId})"/>`;
+
+      // 磁針圖示（未解顯示問號，答對後顯示紅白磁針指向角度 deg：0=上, 90=右, 180=下, 270=左）
+      const compass = (cx, cy, solvedDeg, label) => {
+        if (!solved) {
+          return `
+            <circle cx="${cx}" cy="${cy}" r="32" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+            <text x="${cx}" y="${cy + 9}" text-anchor="middle" font-size="28" font-weight="900" fill="#64748b">?</text>
+            <text x="${cx}" y="${cy + 52}" text-anchor="middle" font-size="18" font-weight="800" fill="#334155">${label}</text>
+          `;
+        }
+        return `
+          <circle cx="${cx}" cy="${cy}" r="34" fill="#ecfdf5" stroke="#059669" stroke-width="3.5"/>
+          <g transform="translate(${cx},${cy}) rotate(${solvedDeg})">
+            <polygon points="0,-26 8,0 -8,0" fill="#ef4444"/>
+            <polygon points="0,26 8,0 -8,0" fill="#94a3b8"/>
+            <circle cx="0" cy="0" r="3.5" fill="#0f172a"/>
+            <text x="0" y="-30" text-anchor="middle" font-size="14" font-weight="900" fill="#dc2626">N</text>
+          </g>
+          <text x="${cx}" y="${cy + 54}" text-anchor="middle" font-size="18" font-weight="900" fill="#059669">${label}（已對準）</text>
+        `;
+      };
+
+      let body = '';
+      switch (q.diagram) {
+        case 'wire_dot_compass_right':
+          body = `
+            ${solved ? `<circle cx="230" cy="140" r="95" fill="none" stroke="${C_B}" stroke-width="2.5" stroke-dasharray="8 6" opacity="0.65"/>
+              <path d="M 325 140 L 315 160 M 325 140 L 335 160" stroke="${C_B}" stroke-width="3.5" stroke-linecap="round"/>
+              <text x="230" y="34" text-anchor="middle" font-size="17" font-weight="900" fill="${C_B}">逆時針磁力線 B</text>` : ''}
+            ${symDot(230, 140, 28, C_I, '#fff7ed')}
+            <text x="230" y="196" text-anchor="middle" font-size="20" font-weight="900" fill="${C_I}">導線電流 I（. 穿出紙面）</text>
+            ${compass(455, 140, 0, 'P 點磁針')}
+          `;
+          break;
+
+        case 'wire_cross_compass_bottom':
+          body = `
+            ${solved ? `<circle cx="340" cy="100" r="88" fill="none" stroke="${C_B}" stroke-width="2.5" stroke-dasharray="8 6" opacity="0.65"/>
+              <text x="485" y="105" font-size="17" font-weight="900" fill="${C_B}">順時針磁力線 B</text>` : ''}
+            ${symCross(340, 100, 26, C_I, '#fff7ed')}
+            <text x="190" y="106" text-anchor="middle" font-size="20" font-weight="900" fill="${C_I}">電流 I（× 穿入）</text>
+            ${compass(340, 206, 270, 'Q 點磁針')}
+          `;
+          break;
+
+        case 'wire_up_AB':
+          body = `
+            <line x1="340" y1="255" x2="340" y2="42" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
+            ${arrow(340, 225, 340, 56, C_I, 7, 'arr-orange')}
+            <text x="340" y="28" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">電流 I（向上 ↑）</text>
+            ${solved ? symDot(180, 145, 24, C_F, '#ecfdf5') : `<circle cx="180" cy="145" r="24" fill="#f8fafc" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><text x="180" y="153" text-anchor="middle" font-size="24" font-weight="900" fill="#64748b">?</text>`}
+            <text x="180" y="200" text-anchor="middle" font-size="20" font-weight="900" fill="${solved ? C_F : '#334155'}">A 點${solved ? '：穿出（.）' : '（磁場 = ?）'}</text>
+            ${solved ? symCross(500, 145, 24, C_B, '#eff6ff') : `<circle cx="500" cy="145" r="24" fill="#f8fafc" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><text x="500" y="153" text-anchor="middle" font-size="24" font-weight="900" fill="#64748b">?</text>`}
+            <text x="500" y="200" text-anchor="middle" font-size="20" font-weight="900" fill="${solved ? C_B : '#334155'}">B 點${solved ? '：穿入（×）' : '（磁場 = ?）'}</text>
+          `;
+          break;
+
+        case 'wire_right_P_below':
+          body = `
+            <line x1="90" y1="105" x2="575" y2="105" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
+            ${arrow(130, 105, 560, 105, C_I, 7, 'arr-orange')}
+            <text x="340" y="74" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">水平導線電流 I（向右 →）</text>
+            ${solved ? symCross(340, 195, 26, C_B, '#eff6ff') : `<circle cx="340" cy="195" r="26" fill="#f8fafc" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><text x="340" y="204" text-anchor="middle" font-size="26" font-weight="900" fill="#64748b">?</text>`}
+            <text x="340" y="252" text-anchor="middle" font-size="20" font-weight="900" fill="${solved ? C_B : '#334155'}">P 點${solved ? '：磁場穿入紙面（×）' : '（磁場方向 = ?）'}</text>
+          `;
+          break;
+
+        case 'coil_cw':
+          body = `
+            <circle cx="340" cy="140" r="98" fill="#fffaf5" stroke="${C_I}" stroke-width="7"/>
+            <!-- 順時針箭頭標記 -->
+            <polygon points="355,42 332,30 332,54" fill="${C_I}"/>
+            <polygon points="325,238 348,226 348,250" fill="${C_I}"/>
+            <polygon points="438,155 426,132 450,132" fill="${C_I}"/>
+            <polygon points="242,125 230,148 254,148" fill="${C_I}"/>
+            <text x="530" y="78" text-anchor="middle" font-size="20" font-weight="900" fill="${C_I}">順時針電流 I ↻</text>
+            ${solved ? symCross(340, 140, 26, C_B, '#eff6ff') : `<circle cx="340" cy="140" r="24" fill="#f8fafc" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><text x="340" y="149" text-anchor="middle" font-size="24" font-weight="900" fill="#64748b">O ?</text>`}
+            ${solved ? `<text x="340" y="192" text-anchor="middle" font-size="18" font-weight="900" fill="${C_B}">圓心磁場 ×（穿入）</text>` : ''}
+          `;
+          break;
+
+        case 'coil_ccw':
+          body = `
+            <circle cx="340" cy="140" r="98" fill="#fffaf5" stroke="${C_I}" stroke-width="7"/>
+            <!-- 逆時針箭頭標記 -->
+            <polygon points="325,42 348,30 348,54" fill="${C_I}"/>
+            <polygon points="355,238 332,226 332,250" fill="${C_I}"/>
+            <polygon points="438,125 426,148 450,148" fill="${C_I}"/>
+            <polygon points="242,155 230,132 254,132" fill="${C_I}"/>
+            <text x="530" y="78" text-anchor="middle" font-size="20" font-weight="900" fill="${C_I}">逆時針電流 I ↺</text>
+            ${solved ? symDot(340, 140, 26, C_F, '#ecfdf5') : `<circle cx="340" cy="140" r="24" fill="#f8fafc" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><text x="340" y="149" text-anchor="middle" font-size="24" font-weight="900" fill="#64748b">O ?</text>`}
+            ${solved ? `<text x="340" y="192" text-anchor="middle" font-size="18" font-weight="900" fill="${C_F}">圓心磁場 .（穿出）</text>` : ''}
+          `;
+          break;
+
+        case 'solenoid_dot_top_cross_bottom':
+          body = `
+            <!-- 螺線管剖面外框 -->
+            <rect x="170" y="80" width="340" height="120" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="3" stroke-dasharray="8 5"/>
+            ${[215, 278, 340, 402, 465].map(x => symDot(x, 76, 17, C_I, '#fff7ed')).join('')}
+            ${[215, 278, 340, 402, 465].map(x => symCross(x, 204, 17, C_I, '#fff7ed')).join('')}
+            <text x="340" y="42" text-anchor="middle" font-size="19" font-weight="900" fill="${C_I}">上方導線電流：穿出紙面（.）</text>
+            <text x="340" y="252" text-anchor="middle" font-size="19" font-weight="900" fill="${C_I}">下方導線電流：穿入紙面（×）</text>
+            ${solved
+              ? `${arrow(215, 140, 485, 140, C_B, 7, 'arr-blue')}
+                 <text x="555" y="148" text-anchor="middle" font-size="26" font-weight="900" fill="#dc2626">N 極</text>
+                 <text x="125" y="148" text-anchor="middle" font-size="26" font-weight="900" fill="${C_B}">S 極</text>`
+              : `<text x="340" y="148" text-anchor="middle" font-size="22" font-weight="900" fill="#475569">內部磁場 B 與 N 極 = ?</text>`}
+          `;
+          break;
+
+        case 'force_Iright_Bcross':
+          body = `
+            ${fieldGrid('cross')}
+            <text x="560" y="28" text-anchor="end" font-size="18" font-weight="900" fill="${C_B}">均勻磁場 B（× 穿入紙面）</text>
+            <line x1="115" y1="155" x2="550" y2="155" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+            ${arrow(150, 155, 535, 155, C_I, 7, 'arr-orange')}
+            <text x="340" y="192" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">電流 I →</text>
+            ${solved ? `${arrow(340, 148, 340, 52, C_F, 8, 'arr-green')}
+              <text x="415" y="88" font-size="22" font-weight="900" fill="${C_F}">磁力 F ↑</text>` : ''}
+          `;
+          break;
+
+        case 'force_Iup_Bdot':
+          body = `
+            ${fieldGrid('dot')}
+            <text x="575" y="28" text-anchor="end" font-size="18" font-weight="900" fill="${C_B}">均勻磁場 B（. 穿出紙面）</text>
+            <line x1="310" y1="245" x2="310" y2="48" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+            ${arrow(310, 220, 310, 62, C_I, 7, 'arr-orange')}
+            <text x="235" y="146" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">電流 I ↑</text>
+            ${solved ? `${arrow(320, 140, 445, 140, C_F, 8, 'arr-green')}
+              <text x="488" y="148" font-size="22" font-weight="900" fill="${C_F}">磁力 F →</text>` : ''}
+          `;
+          break;
+
+        case 'magnet_NS_Icross':
+          body = `
+            <!-- 左 N 極、右 S 極 -->
+            <rect x="45" y="65" width="90" height="150" rx="14" fill="#ef4444" stroke="#b91c1c" stroke-width="3"/>
+            <text x="90" y="152" text-anchor="middle" font-size="42" font-weight="900" fill="#ffffff">N</text>
+            <rect x="545" y="65" width="90" height="150" rx="14" fill="#2563eb" stroke="#1d4ed8" stroke-width="3"/>
+            <text x="590" y="152" text-anchor="middle" font-size="42" font-weight="900" fill="#ffffff">S</text>
+            <!-- 磁場線向右 -->
+            ${[92, 140, 188].map(y => arrow(150, y, 525, y, C_B, 3.5, 'arr-blue')).join('')}
+            <text x="450" y="80" font-size="18" font-weight="900" fill="${C_B}">磁場 B →</text>
+            <!-- 中央穿入導線 × -->
+            ${symCross(340, 140, 26, C_I, '#fff7ed')}
+            <text x="340" y="52" text-anchor="middle" font-size="20" font-weight="900" fill="${C_I}">導線電流 I（× 穿入紙面）</text>
+            ${solved ? `${arrow(340, 170, 340, 255, C_F, 8, 'arr-green')}
+              <text x="425" y="246" font-size="22" font-weight="900" fill="${C_F}">磁力 F ↓</text>` : ''}
+          `;
+          break;
+
+        case 'motor_coil_AB':
+          body = `
+            <rect x="36" y="55" width="84" height="170" rx="14" fill="#ef4444" stroke="#b91c1c" stroke-width="3"/>
+            <text x="78" y="152" text-anchor="middle" font-size="40" font-weight="900" fill="#ffffff">N</text>
+            <rect x="560" y="55" width="84" height="170" rx="14" fill="#2563eb" stroke="#1d4ed8" stroke-width="3"/>
+            <text x="602" y="152" text-anchor="middle" font-size="40" font-weight="900" fill="#ffffff">S</text>
+            ${[85, 140, 195].map(y => `<line x1="132" y1="${y}" x2="544" y2="${y}" stroke="${C_B}" stroke-width="2.5" stroke-dasharray="8 6" opacity="0.55" marker-end="url(#arr-blue)"/>`).join('')}
+            <text x="340" y="38" text-anchor="middle" font-size="18" font-weight="900" fill="${C_B}">磁場 B（由 N → S）</text>
+            <!-- 矩形線圈 ABCD -->
+            <rect x="235" y="72" width="210" height="136" fill="none" stroke="${C_I}" stroke-width="8" rx="6"/>
+            <polygon points="235,126 223,150 247,150" fill="${C_I}"/>
+            <polygon points="445,154 433,130 457,130" fill="${C_I}"/>
+            <text x="206" y="74" font-size="20" font-weight="900" fill="#0f172a">B</text>
+            <text x="206" y="218" font-size="20" font-weight="900" fill="#0f172a">A</text>
+            <text x="460" y="74" font-size="20" font-weight="900" fill="#0f172a">C</text>
+            <text x="460" y="218" font-size="20" font-weight="900" fill="#0f172a">D</text>
+            <text x="182" y="148" text-anchor="middle" font-size="18" font-weight="900" fill="${C_I}">I ↑</text>
+            ${solved ? `${symCross(235, 140, 20, C_F, '#ecfdf5')}
+              <text x="235" y="252" text-anchor="middle" font-size="19" font-weight="900" fill="${C_F}">AB 段受力：×（穿入紙面）</text>` :
+              `<text x="340" y="252" text-anchor="middle" font-size="19" font-weight="900" fill="#475569">請問左側 AB 導線受力方向 = ?</text>`}
+          `;
+          break;
+
+        case 'parallel_wires_same':
+          body = `
+            <!-- 導線 A -->
+            <line x1="210" y1="245" x2="210" y2="48" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
+            ${arrow(210, 225, 210, 62, C_I, 7, 'arr-orange')}
+            <text x="210" y="34" text-anchor="middle" font-size="20" font-weight="900" fill="${C_I}">導線 A（I ↑）</text>
+            <!-- 導線 A 在導線 B 處建立之穿入磁場 × -->
+            ${[85, 140, 195].map(y => symCross(470, y, 15, C_B, '#eff6ff')).join('')}
+            <text x="565" y="110" text-anchor="middle" font-size="16" font-weight="900" fill="${C_B}">A 產生的磁場</text>
+            <text x="565" y="132" text-anchor="middle" font-size="16" font-weight="900" fill="${C_B}">（× 穿入紙面）</text>
+            <!-- 導線 B -->
+            <line x1="470" y1="245" x2="470" y2="48" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
+            ${arrow(470, 225, 470, 62, C_I, 7, 'arr-orange')}
+            <text x="470" y="34" text-anchor="middle" font-size="20" font-weight="900" fill="${C_I}">導線 B（I ↑）</text>
+            ${solved ? `${arrow(460, 140, 345, 140, C_F, 8, 'arr-green')}
+              <text x="395" y="122" text-anchor="middle" font-size="20" font-weight="900" fill="${C_F}">受力 F ←（相吸）</text>` : ''}
+          `;
+          break;
+
+        case 'particle_proton_right_Bcross':
+          body = `
+            <rect x="240" y="24" width="390" height="232" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="2.5" stroke-dasharray="7 5"/>
+            ${fieldGrid('cross', 280, 595, 58, 222, 4, 3)}
+            <text x="615" y="46" text-anchor="end" font-size="17" font-weight="900" fill="${C_B}">均勻磁場 B（× 穿入）</text>
+            <!-- 質子 p+ -->
+            <circle cx="110" cy="148" r="26" fill="${C_I}" stroke="#9a3412" stroke-width="3"/>
+            <text x="110" y="156" text-anchor="middle" font-size="22" font-weight="900" fill="#ffffff">p⁺</text>
+            ${arrow(140, 148, 232, 148, C_I, 6, 'arr-orange')}
+            <text x="182" y="132" text-anchor="middle" font-size="19" font-weight="900" fill="${C_I}">v →</text>
+            ${solved ? `<path d="M 240 148 Q 365 148 415 56" fill="none" stroke="${C_F}" stroke-width="6" stroke-dasharray="10 6" marker-end="url(#arr-green)"/>
+              <text x="425" y="118" font-size="21" font-weight="900" fill="${C_F}">受力向上 ↑ 偏轉</text>` : ''}
+          `;
+          break;
+
+        case 'particle_electron_right_Bcross':
+          body = `
+            <rect x="240" y="24" width="390" height="232" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="2.5" stroke-dasharray="7 5"/>
+            ${fieldGrid('cross', 280, 595, 58, 222, 4, 3)}
+            <text x="615" y="46" text-anchor="end" font-size="17" font-weight="900" fill="${C_B}">均勻磁場 B（× 穿入）</text>
+            <!-- 電子 e- -->
+            <circle cx="110" cy="132" r="26" fill="${C_E}" stroke="#5b21b6" stroke-width="3"/>
+            <text x="110" y="140" text-anchor="middle" font-size="22" font-weight="900" fill="#ffffff">e⁻</text>
+            ${arrow(140, 132, 232, 132, C_E, 6, 'arr-purple')}
+            <text x="182" y="114" text-anchor="middle" font-size="19" font-weight="900" fill="${C_E}">v →</text>
+            <text x="125" y="190" text-anchor="middle" font-size="16" font-weight="900" fill="${C_I}">等效電流 I ←</text>
+            ${solved ? `<path d="M 240 132 Q 365 132 415 228" fill="none" stroke="${C_F}" stroke-width="6" stroke-dasharray="10 6" marker-end="url(#arr-green)"/>
+              <text x="425" y="182" font-size="21" font-weight="900" fill="${C_F}">受力向下 ↓ 偏轉</text>` : ''}
+          `;
+          break;
+
+        case 'reverse_find_B':
+          body = `
+            <rect x="70" y="24" width="540" height="232" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="8 6"/>
+            ${solved ? fieldGrid('dot', 110, 570, 54, 226, 5, 3) : `<text x="580" y="58" text-anchor="end" font-size="22" font-weight="900" fill="${C_B}">均勻磁場 B = ?（. 或 ×）</text>`}
+            ${solved ? `<text x="580" y="54" text-anchor="end" font-size="20" font-weight="900" fill="${C_B}">✅ 磁場 B 穿出紙面（.）</text>` : ''}
+            <line x1="130" y1="165" x2="550" y2="165" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+            ${arrow(525, 165, 150, 165, C_I, 7, 'arr-orange')}
+            <text x="340" y="206" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">已知電流 I ←（向左）</text>
+            ${arrow(340, 158, 340, 62, C_F, 8, 'arr-green')}
+            <text x="435" y="102" font-size="22" font-weight="900" fill="${C_F}">已知磁力 F ↑</text>
+          `;
+          break;
+
+        case 'reverse_find_I':
+          body = `
+            ${fieldGrid('dot')}
+            <text x="585" y="30" text-anchor="end" font-size="18" font-weight="900" fill="${C_B}">均勻磁場 B（. 穿出紙面）</text>
+            <line x1="120" y1="168" x2="560" y2="168" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+            ${solved ? `${arrow(525, 168, 150, 168, C_I, 7, 'arr-orange')}
+              <text x="340" y="212" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">✅ 電流方向：向左 ←</text>`
+              : `<text x="340" y="212" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">電流 I = ?（向左或向右）</text>`}
+            ${arrow(340, 160, 340, 64, C_F, 8, 'arr-green')}
+            <text x="435" y="104" font-size="22" font-weight="900" fill="${C_F}">已知磁力 F ↑</text>
+          `;
+          break;
+      }
+
+      return `
+        <svg viewBox="0 0 680 280" class="w-full h-auto max-h-[300px] select-none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr-orange" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="${C_I}"/>
+            </marker>
+            <marker id="arr-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="${C_B}"/>
+            </marker>
+            <marker id="arr-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="${C_F}"/>
+            </marker>
+            <marker id="arr-purple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="${C_E}"/>
+            </marker>
+          </defs>
+          ${body}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
     // 2. 全域應用程式狀態 & localStorage 自訂題組
     // =========================================================================
     const STORAGE_KEY = 'ampere_3d_custom_deck_v1';
 
     const APP = {
       role: 'screen',            // 'screen' | 'phone'
-      section: 'builtin',        // 'builtin' | 'paper'
+      section: 'builtin',        // 'builtin' | 'bank2d' | 'paper'
       builtinMode: 'grip',       // 'grip' | 'palm'
+      bank2dCat: 'all',          // 'all' | 'grip' | 'force' | 'particle'
       activeHandMode: 'grip',    // 當前實際運作的手勢模式 ('grip' | 'palm')
-      questionIdx: { grip: 0, palm: 0, paper: 0 },
+      questionIdx: { grip: 0, palm: 0, bank2d: 0, paper: 0 },
       solvedCurrent: false,
       score: 0,
       streak: 0,
@@ -2069,8 +2709,8 @@
         { dir: [-1, 0, 0], color: 0x94a3b8, text: '← 左 (-X)',  bg: '#64748b', pos: [-3.65, 0, 0] },
         { dir: [0, 1, 0],  color: 0x64748b, text: '↑ 上 (+Y)',  bg: '#334155', pos: [0, 3.55, 0] },
         { dir: [0, -1, 0], color: 0x94a3b8, text: '↓ 下 (-Y)',  bg: '#64748b', pos: [0, -3.55, 0] },
-        { dir: [0, 0, 1],  color: 0x059669, text: '⊙ 射出 (+Z)', bg: '#059669', pos: [0, -0.35, 3.55] },
-        { dir: [0, 0, -1], color: 0x4f46e5, text: '⊗ 射入 (-Z)', bg: '#4f46e5', pos: [0, 0.35, -3.55] },
+        { dir: [0, 0, 1],  color: 0x059669, text: '• 穿出 (+Z)', bg: '#059669', pos: [0, -0.35, 3.55] },
+        { dir: [0, 0, -1], color: 0x4f46e5, text: '× 穿入 (-Z)', bg: '#4f46e5', pos: [0, 0.35, -3.55] },
       ];
 
       axisPairs.forEach((ax) => {
@@ -2166,7 +2806,7 @@
     }
 
     function resetCameraView() {
-      camSpherical = APP.section === 'paper'
+      camSpherical = (APP.section === 'paper' || APP.section === 'bank2d')
         ? { theta: 0.16, phi: 1.44, radius: 7.9 }
         : { theta: 0.14, phi: 1.42, radius: 7.4 };
       updateCameraFromSpherical();
@@ -2425,8 +3065,34 @@
     }
 
     // =========================================================================
-    // 7. 系統雙大模式切換（內建 3D 題庫 vs 紙本試題左右分割）與題目載入
+    // 7. 系統三大模式切換（3D 題庫 / 2D 經典題庫 / 紙本試題）與題目載入
     // =========================================================================
+    function getFiltered2DQuestions() {
+      if (APP.bank2dCat === 'all') return QUESTIONS_2D;
+      return QUESTIONS_2D.filter((q) => q.cat === APP.bank2dCat);
+    }
+
+    function getCurrent2DQuestion() {
+      const list = getFiltered2DQuestions();
+      if (!list.length) return null;
+      APP.questionIdx.bank2d = APP.questionIdx.bank2d % list.length;
+      return list[APP.questionIdx.bank2d];
+    }
+
+    function set2DCategory(cat) {
+      APP.bank2dCat = cat;
+      APP.questionIdx.bank2d = 0;
+      ['all', 'grip', 'force', 'particle'].forEach((c) => {
+        const el = document.getElementById(`b2d-cat-${c}`);
+        if (!el) return;
+        el.className = (c === cat)
+          ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black bg-slate-900 text-white transition'
+          : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-[#dcd6c8] text-slate-700 hover:bg-slate-100 transition';
+      });
+      loadCurrentQuestion();
+      playClickSound(520);
+    }
+
     function getCurrentPaperQuestion() {
       const qs = APP.customDeck.questions;
       if (!qs || qs.length === 0) return null;
@@ -2435,11 +3101,31 @@
     }
 
     function getActiveQuestionData() {
-      if (APP.section === 'paper') {
+      if (APP.section === 'bank2d') {
+        const q2 = getCurrent2DQuestion();
+        if (!q2) return null;
+        return {
+          isPaper: false,
+          is2D: true,
+          mode: q2.mode,
+          title: q2.title,
+          thumbMeaning: q2.thumbMeaning || 'I',
+          askTarget: q2.askTarget || (q2.mode === 'palm' ? 'F' : 'B'),
+          targetThumb: q2.targetThumb || [0, 1, 0],
+          targetI: q2.dirI ? q2.dirI.vec : null,
+          targetB: q2.dirB ? q2.dirB.vec : null,
+          targetF: q2.dirF ? q2.dirF.vec : null,
+          answerSummary: q2.answerSummary,
+          explanation: q2.explanation,
+          toleranceDeg: APP.toleranceDeg,
+          raw: q2,
+        };
+      } else if (APP.section === 'paper') {
         const pq = getCurrentPaperQuestion();
         if (!pq) return null;
         return {
           isPaper: true,
+          is2D: false,
           mode: pq.mode,
           title: pq.title,
           thumbMeaning: pq.thumbMeaning || 'I',
@@ -2458,6 +3144,7 @@
         const q = list[APP.questionIdx[APP.builtinMode] % list.length];
         return {
           isPaper: false,
+          is2D: false,
           mode: APP.builtinMode,
           title: q.title,
           thumbMeaning: q.thumbMeaning || 'I',
@@ -2487,6 +3174,7 @@
     function switchAppSection(sec) {
       APP.section = sec;
       const bBuilt = document.getElementById('btn-view-builtin');
+      const b2d = document.getElementById('btn-view-bank2d');
       const bPaper = document.getElementById('btn-view-paper');
       const subBar = document.getElementById('builtin-submode-bar');
 
@@ -2499,9 +3187,18 @@
       const statusCard = document.getElementById('status-lights-card');
       const simCard = document.getElementById('sim-control-card');
 
+      const activeTabCls = 'px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center gap-1.5 bg-slate-900 text-white shadow-xs';
+      const idleTabCls = 'px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+
+      bBuilt.className = sec === 'builtin' ? activeTabCls : idleTabCls;
+      b2d.className = sec === 'bank2d' ? activeTabCls : idleTabCls;
+      bPaper.className = sec === 'paper' ? activeTabCls : idleTabCls;
+
+      document.getElementById('builtin-left-content').classList.toggle('hidden', sec !== 'builtin');
+      document.getElementById('bank2d-left-content').classList.toggle('hidden', sec !== 'bank2d');
+      document.getElementById('paper-left-content').classList.toggle('hidden', sec !== 'paper');
+
       if (sec === 'builtin') {
-        bBuilt.className = 'px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center gap-1.5 bg-slate-900 text-white shadow-xs';
-        bPaper.className = 'px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
         subBar.classList.remove('hidden');
 
         // 還原三欄佈局 (3 + 6 + 3)
@@ -2511,10 +3208,6 @@
         paperFooter.classList.add('hidden');
         stageCard.className = 'relative bg-white rounded-3xl border border-[#e5e0d5] shadow-md overflow-hidden flex-1 min-h-[460px] lg:min-h-[600px] flex flex-col';
 
-        document.getElementById('builtin-left-content').classList.remove('hidden');
-        document.getElementById('paper-left-content').classList.add('hidden');
-
-        // 將狀態燈與模擬器歸還右欄
         rightPane.appendChild(statusCard);
         rightPane.appendChild(simCard);
         document.getElementById('sim-body').classList.remove('hidden');
@@ -2522,24 +3215,17 @@
 
         applyHandModeVisuals(APP.builtinMode);
       } else {
-        bPaper.className = 'px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center gap-1.5 bg-slate-900 text-white shadow-xs';
-        bBuilt.className = 'px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
         subBar.classList.add('hidden');
 
-        // 切換為高對比左右分割佈局：左 58% (7 cols) 紙本題圖 / 右 42% (5 cols) 3D 純淨座標右手 + 狀態燈
+        // 2D 經典題庫 & 紙本試題模式皆採用高對比左右分割佈局（左 58% / 右 42%）
         leftPane.className = 'lg:col-span-7 flex flex-col gap-4';
         stagePane.className = 'lg:col-span-5 flex flex-col gap-3';
         rightPane.classList.add('hidden');
         paperFooter.classList.remove('hidden');
         stageCard.className = 'relative bg-white rounded-3xl border border-[#e5e0d5] shadow-md overflow-hidden min-h-[340px] sm:min-h-[380px] flex-1 flex flex-col';
 
-        document.getElementById('builtin-left-content').classList.add('hidden');
-        document.getElementById('paper-left-content').classList.remove('hidden');
-
-        // 停靠狀態燈與可折疊模擬器至右側 3D 舞台下方
         paperFooter.appendChild(statusCard);
         paperFooter.appendChild(simCard);
-        // 紙本模式下預設折疊模擬器滑桿，讓投影畫面更乾淨（仍可一鍵展開，且滑鼠可直接拖曳 3D 手掌）
         document.getElementById('sim-body').classList.add('hidden');
         document.getElementById('sim-collapse-icon').textContent = '▸（展開滑桿）';
       }
@@ -2589,6 +3275,65 @@
       document.getElementById('correct-overlay').classList.add('hidden');
       document.getElementById('lock-hud').classList.add('hidden');
       updatePaperCountPill();
+
+      if (APP.section === 'bank2d') {
+        const list = getFiltered2DQuestions();
+        const idx = APP.questionIdx.bank2d % list.length;
+        APP.questionIdx.bank2d = idx;
+        const q2 = list[idx];
+
+        document.getElementById('b2d-counter').textContent = `第 ${idx + 1} / ${list.length} 題`;
+        document.getElementById('b2d-tag-badge').textContent = q2.tag;
+        document.getElementById('b2d-title').textContent = q2.title;
+        document.getElementById('b2d-stem').textContent = q2.stem;
+        document.getElementById('b2d-svg-wrap').innerHTML = render2DSvg(q2, false);
+
+        const mBadge = document.getElementById('b2d-mode-badge');
+        if (q2.mode === 'grip') {
+          mBadge.textContent = '👍 安培右手定則（握拳）';
+          mBadge.className = 'px-3 py-1 rounded-xl text-xs sm:text-sm font-black bg-blue-600 text-white shadow-xs';
+        } else {
+          mBadge.textContent = '👋 右手開掌定則（受力）';
+          mBadge.className = 'px-3 py-1 rounded-xl text-xs sm:text-sm font-black bg-emerald-600 text-white shadow-xs';
+        }
+
+        // 渲染四個選擇題選項卡片
+        const cGrid = document.getElementById('b2d-choices-grid');
+        cGrid.innerHTML = '';
+        q2.choices.forEach((choiceText, ci) => {
+          const item = document.createElement('div');
+          item.id = `b2d-choice-${ci}`;
+          item.className = 'px-3.5 py-2.5 rounded-2xl border-2 border-[#e5e0d5] bg-[#faf8f4] text-sm sm:text-base font-extrabold text-slate-800 transition-all';
+          item.textContent = choiceText;
+          cGrid.appendChild(item);
+        });
+
+        // 重置答題狀態橫幅
+        const banner = document.getElementById('b2d-answer-banner');
+        banner.className = 'rounded-2xl border-2 border-amber-200 bg-amber-50/75 px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-all';
+        document.getElementById('b2d-answer-icon').textContent = '🎯';
+        document.getElementById('b2d-answer-heading').className = 'text-sm sm:text-base font-black text-amber-900';
+        document.getElementById('b2d-answer-heading').textContent = q2.mode === 'grip'
+          ? '請擺出右手握拳 👍，將大拇指對準正確方向！'
+          : '請擺出右手開掌 👋，同時對準電流 I、磁場 B 與受力 F！';
+        document.getElementById('b2d-answer-explain').className = 'text-xs sm:text-sm font-semibold text-amber-800/90 mt-0.5 leading-relaxed';
+        document.getElementById('b2d-answer-explain').textContent = `維持對準 ${APP.holdTargetSec.toFixed(1)} 秒即自動揭曉正確選項與詳解（容許誤差 ±${APP.toleranceDeg}°）`;
+        document.getElementById('b2d-answer-pill').classList.add('hidden');
+
+        // 隱藏未解開前欲求軸向的直接破梗提示
+        if (q2.mode === 'palm') {
+          document.getElementById('palm-hint-I').textContent = q2.askTarget === 'I' ? '❓ 依題目條件反推電流方向' : '請依 2D 題圖對準電流方向';
+          document.getElementById('palm-hint-B').textContent = q2.askTarget === 'B' ? '❓ 依題目條件反推磁場方向' : '請依 2D 題圖對準磁場方向';
+          document.getElementById('palm-hint-F').textContent = q2.askTarget === 'F' ? '❓ 對準 I、B 後找出掌心受力' : '請依 2D 題圖對準已知受力';
+        }
+
+        applyHandModeVisuals(q2.mode);
+        buildPaperPureAxisStage(q2);
+        updateLegendBar(q2.mode, q2.thumbMeaning || 'I');
+        if (APP.inputSource === 'sim') nudgeSimAwayFromAnswer();
+        sendStateToPhone();
+        return;
+      }
 
       if (APP.section === 'paper') {
         const qs = APP.customDeck.questions;
@@ -2728,7 +3473,11 @@
     }
 
     function prevQuestion() {
-      if (APP.section === 'paper') {
+      if (APP.section === 'bank2d') {
+        const len = getFiltered2DQuestions().length;
+        if (!len) return;
+        APP.questionIdx.bank2d = (APP.questionIdx.bank2d - 1 + len) % len;
+      } else if (APP.section === 'paper') {
         const len = APP.customDeck.questions.length;
         if (!len) return;
         APP.questionIdx.paper = (APP.questionIdx.paper - 1 + len) % len;
@@ -2741,7 +3490,11 @@
     }
 
     function nextQuestion() {
-      if (APP.section === 'paper') {
+      if (APP.section === 'bank2d') {
+        const len = getFiltered2DQuestions().length;
+        if (!len) return;
+        APP.questionIdx.bank2d = (APP.questionIdx.bank2d + 1) % len;
+      } else if (APP.section === 'paper') {
         const len = APP.customDeck.questions.length;
         if (!len) return;
         APP.questionIdx.paper = (APP.questionIdx.paper + 1) % len;
@@ -2754,10 +3507,18 @@
     }
 
     function randomQuestion() {
-      const len = (APP.builtinMode === 'grip' ? GRIP_QUESTIONS : PALM_QUESTIONS).length;
-      let nxt = Math.floor(Math.random() * len);
-      if (nxt === APP.questionIdx[APP.builtinMode]) nxt = (nxt + 1) % len;
-      APP.questionIdx[APP.builtinMode] = nxt;
+      if (APP.section === 'bank2d') {
+        const len = getFiltered2DQuestions().length;
+        if (len <= 1) return;
+        let nxt = Math.floor(Math.random() * len);
+        if (nxt === APP.questionIdx.bank2d) nxt = (nxt + 1) % len;
+        APP.questionIdx.bank2d = nxt;
+      } else {
+        const len = (APP.builtinMode === 'grip' ? GRIP_QUESTIONS : PALM_QUESTIONS).length;
+        let nxt = Math.floor(Math.random() * len);
+        if (nxt === APP.questionIdx[APP.builtinMode]) nxt = (nxt + 1) % len;
+        APP.questionIdx[APP.builtinMode] = nxt;
+      }
       loadCurrentQuestion();
       playClickSound(600);
     }
@@ -3035,7 +3796,36 @@
       document.getElementById('streak-val').textContent = APP.streak;
       document.getElementById('lock-hud').classList.add('hidden');
 
-      if (data.isPaper) {
+      if (data.is2D) {
+        // 2D 經典題庫：動態重繪 2D SVG 亮起正解圖層 + 高亮正確選項 + 顯示詳細物理詳解！
+        const q2 = data.raw;
+        document.getElementById('b2d-svg-wrap').innerHTML = render2DSvg(q2, true);
+
+        const winChoice = document.getElementById(`b2d-choice-${q2.correctIdx}`);
+        if (winChoice) {
+          winChoice.className = 'px-3.5 py-2.5 rounded-2xl border-2 border-emerald-500 bg-emerald-100 text-sm sm:text-base font-black text-emerald-900 shadow-sm animate-pop-in';
+          winChoice.textContent = `✅ ${q2.choices[q2.correctIdx]}`;
+        }
+
+        const banner = document.getElementById('b2d-answer-banner');
+        banner.className = 'rounded-2xl border-2 border-emerald-500 bg-emerald-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-all shadow-md animate-pop-in';
+        document.getElementById('b2d-answer-icon').textContent = '🎉';
+        document.getElementById('b2d-answer-heading').className = 'text-base sm:text-lg font-black text-emerald-800';
+        document.getElementById('b2d-answer-heading').textContent = `答對了！${q2.answerSummary}`;
+        document.getElementById('b2d-answer-explain').className = 'text-xs sm:text-sm font-bold text-emerald-800/90 mt-0.5 leading-relaxed';
+        document.getElementById('b2d-answer-explain').textContent = q2.explanation;
+
+        const pill = document.getElementById('b2d-answer-pill');
+        pill.classList.remove('hidden');
+        pill.textContent = q2.answerBadge;
+
+        if (q2.mode === 'palm') {
+          document.getElementById('palm-hint-I').textContent = `✅ I：${q2.dirI.label}`;
+          document.getElementById('palm-hint-B').textContent = `✅ B：${q2.dirB.label}`;
+          document.getElementById('palm-hint-F').textContent = `✅ F：${q2.dirF.label}`;
+        }
+        showToast(`🎉 答對了！${q2.answerBadge}`, '✅');
+      } else if (data.isPaper) {
         // 紙本模式：在左側紙本試題旁亮起超大高對比正解方向徽章！
         const banner = document.getElementById('paper-answer-banner');
         banner.className = 'rounded-2xl border-2 border-emerald-500 bg-emerald-50 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 transition-all shadow-md animate-pop-in';
@@ -4335,7 +5125,9 @@
           type: 'state',
           mode: data ? data.mode : APP.activeHandMode,
           title: data ? data.title : '紙本試題模式（尚無題目）',
-          prompt: data && data.isPaper ? '紙本試題模式：請依大屏圖片擺出右手姿勢' : (data && data.raw ? data.raw.prompt : ''),
+          prompt: data && data.is2D
+            ? '2D 經典試題：請依大屏平面圖（. 穿出／× 穿入）擺出右手姿勢'
+            : (data && data.isPaper ? '紙本試題模式：請依大屏圖片擺出右手姿勢' : (data && data.raw ? data.raw.prompt : '')),
         });
       } catch (e) {}
     }
