@@ -387,106 +387,71 @@
           </div>
         </div>
 
-        <!-- [B] 2D 經典題庫主區（左 58% 高對比 2D 平面試題 + . 穿出 / × 穿入圖解） -->
-        <div id="bank2d-left-content" class="hidden flex-1 flex flex-col bg-white rounded-3xl border-2 border-[#e5e0d5] shadow-sm overflow-hidden">
-
-          <!-- 頂部分類篩選與符號圖例列 -->
-          <div class="px-4 sm:px-5 py-3 bg-[#faf8f4] border-b border-[#e5e0d5] flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 flex-wrap">
+        <!-- [B] 2D 經典題庫左側題幹與選項欄（3 cols，2D 圖形直接作為中央 3D 舞台背景！） -->
+        <div id="bank2d-left-content" class="hidden flex-1 flex flex-col gap-3">
+          <div class="bg-white rounded-3xl border border-[#e5e0d5] shadow-sm p-4 flex flex-col gap-3 flex-1">
+            <!-- 分類篩選列 -->
+            <div class="grid grid-cols-2 gap-1.5">
               <button id="b2d-cat-all" onclick="set2DCategory('all')"
-                class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black bg-slate-900 text-white transition">全部 (16)</button>
+                class="px-2.5 py-1.5 rounded-xl text-xs font-black bg-slate-900 text-white transition">全部 (16)</button>
               <button id="b2d-cat-grip" onclick="set2DCategory('grip')"
-                class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-[#dcd6c8] text-slate-700 hover:bg-slate-100 transition">👍 導線・線圈・磁針</button>
+                class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#faf8f4] border border-[#dcd6c8] text-slate-700 hover:bg-slate-100 transition">👍 導線・線圈</button>
               <button id="b2d-cat-force" onclick="set2DCategory('force')"
-                class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-[#dcd6c8] text-slate-700 hover:bg-slate-100 transition">👋 導線與馬達受力</button>
+                class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#faf8f4] border border-[#dcd6c8] text-slate-700 hover:bg-slate-100 transition">👋 導線受力</button>
               <button id="b2d-cat-particle" onclick="set2DCategory('particle')"
-                class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-[#dcd6c8] text-slate-700 hover:bg-slate-100 transition">⚡ 粒子偏轉・反推</button>
+                class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#faf8f4] border border-[#dcd6c8] text-slate-700 hover:bg-slate-100 transition">⚡ 粒子・反推</button>
             </div>
-            <!-- 醒目 2D 符號圖例（. 穿出 / × 穿入） -->
-            <div class="flex items-center gap-2 text-xs sm:text-sm font-black">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">
-                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full border-2 border-emerald-600 bg-white text-emerald-700 text-base leading-none">•</span>
-                穿出紙面
-              </span>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800">
-                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full border-2 border-indigo-600 bg-white text-indigo-700 text-xs leading-none">×</span>
-                穿入紙面
-              </span>
-            </div>
-          </div>
 
-          <!-- 題目主體 -->
-          <div class="flex-1 flex flex-col p-4 sm:p-5 gap-3.5 min-h-0">
             <!-- 題號、分類與手勢模式徽章 -->
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span id="b2d-mode-badge" class="px-3 py-1 rounded-xl text-xs sm:text-sm font-black bg-blue-600 text-white shadow-xs">
-                  👍 安培右手定則（握拳）
-                </span>
-                <span id="b2d-tag-badge" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-amber-50 text-amber-800 border border-amber-200">
-                  會考經典
-                </span>
-                <h2 id="b2d-title" class="text-lg sm:text-xl lg:text-2xl font-black text-slate-900 leading-tight">
-                  長直導線電流穿出（.）與磁針偏轉
-                </h2>
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="b2d-mode-badge" class="px-2.5 py-1 rounded-xl text-xs font-black bg-blue-600 text-white">👍 握拳定則</span>
+                <span id="b2d-tag-badge" class="px-2 py-1 rounded-xl text-[11px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200">會考經典</span>
               </div>
-              <span id="b2d-counter" class="px-3 py-1 rounded-xl bg-slate-900 text-white font-black text-xs sm:text-sm shrink-0">
-                第 1 / 16 題
-              </span>
+              <span id="b2d-counter" class="text-xs font-black text-slate-400">第 1 / 16 題</span>
             </div>
 
-            <!-- 2D 高解析向量試題圖（SVG 動態繪製，答對時即時亮起正解圖層） -->
-            <div id="b2d-svg-wrap" class="bg-white rounded-2xl border-2 border-slate-200 shadow-inner p-2 sm:p-3 flex items-center justify-center min-h-[220px] sm:min-h-[260px]">
-              <!-- 由 render2DSvg() 動態產生高對比 SVG -->
-            </div>
+            <h2 id="b2d-title" class="text-lg sm:text-xl font-black text-slate-900 leading-snug">
+              長直導線電流穿出（.）與磁針偏轉
+            </h2>
 
             <!-- 題幹文字 -->
-            <div id="b2d-stem" class="text-base sm:text-lg font-extrabold text-slate-900 leading-relaxed bg-[#faf8f4] px-4 py-3 rounded-2xl border border-[#ece7dc]">
+            <div id="b2d-stem" class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed bg-[#faf8f4] p-3 rounded-2xl border border-[#ece7dc]">
               題目敘述...
             </div>
 
-            <!-- 四個選擇題選項（未答對前作答思考；答對瞬間正解亮翠綠！） -->
-            <div id="b2d-choices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            <!-- 四個選擇題選項（答對瞬間正解亮翠綠！） -->
+            <div id="b2d-choices-grid" class="flex flex-col gap-1.5"></div>
 
             <!-- 作答狀態與詳解橫幅 -->
-            <div id="b2d-answer-banner" class="rounded-2xl border-2 border-amber-200 bg-amber-50/75 px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-all">
-              <div class="flex items-start gap-2.5 flex-1 min-w-[220px]">
-                <span id="b2d-answer-icon" class="text-2xl shrink-0">🎯</span>
-                <div>
-                  <div id="b2d-answer-heading" class="text-sm sm:text-base font-black text-amber-900">
-                    請以右側 3D 右手（或手機體感）擺出正確方向！
-                  </div>
-                  <div id="b2d-answer-explain" class="text-xs sm:text-sm font-semibold text-amber-800/90 mt-0.5 leading-relaxed">
-                    對準方向維持即自動揭曉正確選項與詳解
+            <div id="b2d-answer-banner" class="rounded-2xl border-2 border-amber-200 bg-amber-50/75 p-3 flex flex-col gap-1.5 transition-all">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span id="b2d-answer-icon" class="text-lg">🎯</span>
+                  <div id="b2d-answer-heading" class="text-xs sm:text-sm font-black text-amber-900">
+                    在中央 2D 圖上對準 3D 右手！
                   </div>
                 </div>
+                <span id="b2d-answer-pill" class="hidden px-2.5 py-1 rounded-xl bg-emerald-600 text-white font-black text-xs shrink-0">
+                  答案 (A)
+                </span>
               </div>
-              <div id="b2d-answer-pill" class="hidden px-4 py-2 rounded-2xl bg-emerald-600 text-white font-black text-base sm:text-lg shadow-md shrink-0">
-                答案 (A)
+              <div id="b2d-answer-explain" class="text-xs font-semibold text-amber-800/90 leading-relaxed">
+                維持對準即自動亮起正解圖層與詳解
               </div>
             </div>
 
-            <!-- 底部換題與示範列 -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 mt-auto">
-              <div class="flex items-center gap-2">
-                <button onclick="prevQuestion()" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-sm transition">
-                  ← 上一題
-                </button>
-                <button onclick="randomQuestion()" class="px-3.5 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-extrabold text-sm transition">
-                  🎲 隨機
-                </button>
-                <button onclick="nextQuestion()" class="px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-sm shadow-sm transition">
-                  下一題 →
-                </button>
-              </div>
-              <div class="flex items-center gap-2">
-                <button onclick="resetCurrentQuestionAttempt()" class="px-3.5 py-2.5 rounded-2xl bg-[#f1ede4] hover:bg-[#e7e1d3] text-slate-700 font-bold text-xs sm:text-sm transition">
-                  🔄 重置
-                </button>
-                <button onclick="demoCorrectPose()" class="px-4 py-2.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-extrabold text-xs sm:text-sm transition">
-                  ✨ 教師示範解答
-                </button>
-              </div>
+            <!-- 底部換題按鈕列 -->
+            <div class="grid grid-cols-3 gap-1.5 pt-1 mt-auto">
+              <button onclick="prevQuestion()" class="py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-xs sm:text-sm transition">
+                ← 上一題
+              </button>
+              <button onclick="randomQuestion()" class="py-2.5 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-extrabold text-xs sm:text-sm transition">
+                🎲 隨機
+              </button>
+              <button onclick="nextQuestion()" class="py-2.5 px-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs sm:text-sm shadow-sm transition">
+                下一題 →
+              </button>
             </div>
           </div>
         </div>
@@ -633,6 +598,10 @@
               <button id="btn-drag-cam" onclick="setCanvasDragMode('camera')"
                 class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition">
                 🎥 轉視角
+              </button>
+              <button id="btn-toggle-ghost" onclick="toggleGhostHand()" title="切換 3D 手勢半透明透視，方便看清背景 2D 圖"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition">
+                👻 透視
               </button>
               <button onclick="resetCameraView()" title="重置正面視角"
                 class="px-2 py-1.5 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition">
@@ -2502,6 +2471,10 @@
     let scenarioGroup;
     let pureAxesGroup;
     let worldGuidesGroup;
+    let bg2DGroup = null;
+    let bg2DCanvas = null;
+    let bg2DTexture = null;
+    let ghostHandEnabled = false;
     let animatedParticles = [];
     let palmForceArrowObj = null;
     let palmWireMeshObj = null;
@@ -2606,13 +2579,13 @@
     }
 
     function createHandMaterials() {
-      return {
-        skin: new THREE.MeshStandardMaterial({ color: 0xf4c29f, roughness: 0.5, metalness: 0.04 }),
-        palmSkin: new THREE.MeshStandardMaterial({ color: 0xf8d2b6, roughness: 0.56, metalness: 0.02 }),
-        nail: new THREE.MeshStandardMaterial({ color: 0xffe9dc, roughness: 0.3, metalness: 0.05 }),
-        cuff: new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.45, metalness: 0.08 }),
-        cuffTrim: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.05 }),
-      };
+      const skin = new THREE.MeshStandardMaterial({ color: 0xf4c29f, roughness: 0.5, metalness: 0.04 });
+      const palmSkin = new THREE.MeshStandardMaterial({ color: 0xf8d2b6, roughness: 0.56, metalness: 0.02 });
+      const nail = new THREE.MeshStandardMaterial({ color: 0xffe9dc, roughness: 0.3, metalness: 0.05 });
+      const cuff = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.45, metalness: 0.08 });
+      const cuffTrim = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.05 });
+      [skin, palmSkin, nail, cuff, cuffTrim].forEach((m) => { m.userData.isHandBody = true; });
+      return { skin, palmSkin, nail, cuff, cuffTrim };
     }
 
     // 👍 3D 右手握拳模型 (+Y = 大拇指，四指沿 +Y 右手逆時針捲曲)
@@ -2909,6 +2882,157 @@
       return g;
     }
 
+    // 2D 經典題庫專用：高解析 2D 試題白板背景平面（置於 3D 右手後方，轉動視角時呈現真實紙面空間深度！）
+    function create2DBackdropPlane() {
+      const g = new THREE.Group();
+
+      bg2DCanvas = document.createElement('canvas');
+      bg2DCanvas.width = 1360;
+      bg2DCanvas.height = 760;
+      const ctx = bg2DCanvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 1360, 760);
+
+      bg2DTexture = new THREE.CanvasTexture(bg2DCanvas);
+      bg2DTexture.encoding = THREE.sRGBEncoding;
+      bg2DTexture.minFilter = THREE.LinearFilter;
+      bg2DTexture.magFilter = THREE.LinearFilter;
+      if (renderer && renderer.capabilities) {
+        bg2DTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      }
+
+      // 2D 考題白板主面（寬 9.3 × 高 5.2，置於 z = -1.78，不影響前方 3D 右手旋轉操作）
+      const planeMat = new THREE.MeshBasicMaterial({ map: bg2DTexture, side: THREE.DoubleSide });
+      const planeMesh = new THREE.Mesh(new THREE.PlaneGeometry(9.3, 5.2), planeMat);
+      planeMesh.position.set(0, 0, -1.78);
+      planeMesh.renderOrder = 1;
+      g.add(planeMesh);
+
+      // 淡雅立體背框（轉動 3D 視角時清楚看見紙面厚度與邊界）
+      const frameMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(9.52, 5.42, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0xe2ddd3, roughness: 0.65, metalness: 0.05 })
+      );
+      frameMesh.position.set(0, 0, -1.85);
+      frameMesh.renderOrder = 0;
+      g.add(frameMesh);
+
+      return g;
+    }
+
+    let bg2DRenderToken = 0;
+    function update2DBackdropTexture(q, solved = false) {
+      if (!bg2DCanvas || !bg2DTexture || !q) return;
+      const token = ++bg2DRenderToken;
+      const ctx = bg2DCanvas.getContext('2d');
+      const W = bg2DCanvas.width;
+      const H = bg2DCanvas.height;
+
+      const drawFrameAndSvg = (svgImg) => {
+        if (token !== bg2DRenderToken) return;
+        // 純白高對比底
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        // 柔和格紋背景（像物理方格筆記紙）
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 1.5;
+        for (let x = 40; x < W; x += 40) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+        for (let y = 40; y < H; y += 40) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+
+        // 外框線
+        ctx.strokeStyle = solved ? '#10b981' : '#cbd5e1';
+        ctx.lineWidth = solved ? 10 : 6;
+        ctx.strokeRect(10, 10, W - 20, H - 20);
+
+        // 頂部標籤與 . / × 圖例列（避開頂部懸浮按鈕）
+        ctx.fillStyle = '#faf8f4';
+        ctx.fillRect(14, 14, W - 28, 76);
+        ctx.strokeStyle = '#e5e0d5';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(14, 90); ctx.lineTo(W - 14, 90); ctx.stroke();
+
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 28px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`📐 ${q.tag}｜${q.title}`, 36, 52);
+
+        // 右上角 . 穿出 / × 穿入 醒目提示
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#059669';
+        ctx.font = 'bold 26px "Noto Sans TC", sans-serif';
+        ctx.fillText('● (.) 穿出紙面   ✕ (×) 穿入紙面', W - 36, 52);
+
+        // 繪製 2x 高解析 2D SVG 圖形於正中央
+        if (svgImg) {
+          ctx.drawImage(svgImg, 20, 104, W - 40, 548);
+        }
+
+        // 底部狀態提示條
+        if (solved) {
+          ctx.fillStyle = '#ecfdf5';
+          ctx.fillRect(14, H - 96, W - 28, 82);
+          ctx.fillStyle = '#047857';
+          ctx.font = '900 32px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`✅ 答對了！${q.answerBadge} — ${q.answerSummary}`, W / 2, H - 55);
+        } else {
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(14, H - 82, W - 28, 68);
+          ctx.fillStyle = '#64748b';
+          ctx.font = 'bold 24px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('✋ 直接拖曳或轉動手機，將前方 3D 右手對準這張 2D 題目圖！（可點右上角「🎥 轉視角」觀察紙面穿出／穿入深度）', W / 2, H - 48);
+        }
+
+        bg2DTexture.needsUpdate = true;
+      };
+
+      // 將內嵌 SVG 字串轉為高解析 Image 繪上 CanvasTexture
+      const svgMarkup = render2DSvg(q, solved).trim();
+      const svgWithSize = svgMarkup.replace('<svg ', '<svg width="1320" height="548" ');
+      const img = new Image();
+      img.onload = () => drawFrameAndSvg(img);
+      img.onerror = () => drawFrameAndSvg(null);
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgWithSize)}`;
+    }
+
+    // 切換 3D 右手半透明透視模式（2D 混合模式預設開啟，方便同時看清 3D 手勢與背後 2D 圖形！）
+    function setGhostHandMode(enabled) {
+      ghostHandEnabled = Boolean(enabled);
+      const applyGroup = (grp) => {
+        if (!grp) return;
+        grp.traverse((obj) => {
+          if (obj.isMesh && obj.material && obj.material.userData && obj.material.userData.isHandBody) {
+            obj.material.transparent = ghostHandEnabled;
+            obj.material.opacity = ghostHandEnabled ? 0.66 : 1.0;
+            obj.material.needsUpdate = true;
+            obj.renderOrder = ghostHandEnabled ? 6 : 2;
+          }
+        });
+      };
+      applyGroup(gripHandGroup);
+      applyGroup(palmHandGroup);
+
+      const btn = document.getElementById('btn-toggle-ghost');
+      if (btn) {
+        btn.className = ghostHandEnabled
+          ? 'px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-purple-600 text-white transition'
+          : 'px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition';
+      }
+    }
+
+    function toggleGhostHand() {
+      setGhostHandMode(!ghostHandEnabled);
+      showToast(ghostHandEnabled ? '已開啟 3D 手勢半透明透視（背景 2D 圖更清晰）' : '已切換為實體 3D 手勢', '👻');
+      playClickSound(500);
+    }
+
     function initThreeScene() {
       const wrap = document.getElementById('three-canvas-wrap');
       const w = wrap.clientWidth || 640;
@@ -2943,6 +3067,10 @@
       pureAxesGroup = createPureSpatialAxesGroup();
       pureAxesGroup.visible = false;
       scene.add(pureAxesGroup);
+
+      bg2DGroup = create2DBackdropPlane();
+      bg2DGroup.visible = false;
+      scene.add(bg2DGroup);
 
       scenarioGroup = new THREE.Group();
       scene.add(scenarioGroup);
@@ -2987,9 +3115,13 @@
     }
 
     function resetCameraView() {
-      camSpherical = (APP.section === 'paper' || APP.section === 'bank2d')
-        ? { theta: 0.16, phi: 1.44, radius: 7.9 }
-        : { theta: 0.14, phi: 1.42, radius: 7.4 };
+      if (APP.section === 'bank2d') {
+        camSpherical = { theta: 0.0, phi: Math.PI / 2, radius: 7.5 };
+      } else if (APP.section === 'paper') {
+        camSpherical = { theta: 0.16, phi: 1.44, radius: 7.9 };
+      } else {
+        camSpherical = { theta: 0.14, phi: 1.42, radius: 7.4 };
+      }
       updateCameraFromSpherical();
       playClickSound(520);
     }
@@ -3087,7 +3219,9 @@
       clearScenarioGroup();
       worldGuidesGroup.visible = true;
       pureAxesGroup.visible = false;
+      if (bg2DGroup) bg2DGroup.visible = false;
       scenarioGroup.visible = true;
+      handRootGroup.position.set(0, 0, 0);
 
       if (APP.activeHandMode === 'grip') {
         updateGripHandSemantics(q.thumbMeaning || 'I');
@@ -3239,10 +3373,25 @@
       clearScenarioGroup();
       worldGuidesGroup.visible = false;
       scenarioGroup.visible = false;
+      if (bg2DGroup) bg2DGroup.visible = false;
       pureAxesGroup.visible = true;
+      handRootGroup.position.set(0, 0, 0);
       if (pq && pq.mode === 'grip') {
         updateGripHandSemantics(pq.thumbMeaning || 'I');
       }
+    }
+
+    function build2DMixedStage(q2) {
+      clearScenarioGroup();
+      worldGuidesGroup.visible = false;
+      scenarioGroup.visible = false;
+      pureAxesGroup.visible = false;
+      if (bg2DGroup) bg2DGroup.visible = true;
+      handRootGroup.position.set(0, 0, 0.25);
+      if (q2 && q2.mode === 'grip') {
+        updateGripHandSemantics(q2.thumbMeaning || 'I');
+      }
+      update2DBackdropTexture(q2, false);
     }
 
     // =========================================================================
@@ -3267,8 +3416,8 @@
         const el = document.getElementById(`b2d-cat-${c}`);
         if (!el) return;
         el.className = (c === cat)
-          ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black bg-slate-900 text-white transition'
-          : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-[#dcd6c8] text-slate-700 hover:bg-slate-100 transition';
+          ? 'px-2.5 py-1.5 rounded-xl text-xs font-black bg-slate-900 text-white transition'
+          : 'px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#faf8f4] border border-[#dcd6c8] text-slate-700 hover:bg-slate-100 transition';
       });
       loadCurrentQuestion();
       playClickSound(520);
@@ -3380,10 +3529,10 @@
       document.getElementById('bank2d-left-content').classList.toggle('hidden', sec !== 'bank2d');
       document.getElementById('paper-left-content').classList.toggle('hidden', sec !== 'paper');
 
-      if (sec === 'builtin') {
-        subBar.classList.remove('hidden');
+      if (sec === 'builtin' || sec === 'bank2d') {
+        subBar.classList.toggle('hidden', sec !== 'builtin');
 
-        // 還原三欄佈局 (3 + 6 + 3)
+        // 3D 題庫與「2D 混合 3D 舞台」皆採用寬闊三欄佈局 (左 3 題幹 + 中 6 大舞台 + 右 3 判讀/同樂)
         leftPane.className = 'lg:col-span-3 flex flex-col gap-4';
         stagePane.className = 'lg:col-span-6 flex flex-col gap-3';
         rightPane.classList.remove('hidden');
@@ -3396,11 +3545,13 @@
         document.getElementById('sim-body').classList.toggle('hidden', APP.partyMode);
         document.getElementById('sim-collapse-icon').textContent = APP.partyMode ? '▸（展開滑桿）' : '▾';
 
-        applyHandModeVisuals(APP.builtinMode);
+        // 2D 混合模式自動開啟 3D 手勢半透明透視，方便看清背景 2D 圖形！
+        setGhostHandMode(sec === 'bank2d');
+        if (sec === 'builtin') applyHandModeVisuals(APP.builtinMode);
       } else {
         subBar.classList.add('hidden');
 
-        // 2D 經典題庫 & 紙本試題模式皆採用高對比左右分割佈局（左 58% / 右 42%）
+        // 紙本試題自訂模式採用高對比左右分割佈局（左 58% 紙本圖 / 右 42% 純淨座標右手）
         leftPane.className = 'lg:col-span-7 flex flex-col gap-4';
         stagePane.className = 'lg:col-span-5 flex flex-col gap-3';
         rightPane.classList.add('hidden');
@@ -3412,6 +3563,7 @@
         paperFooter.appendChild(simCard);
         document.getElementById('sim-body').classList.add('hidden');
         document.getElementById('sim-collapse-icon').textContent = '▸（展開滑桿）';
+        setGhostHandMode(false);
       }
 
       resetCameraView();
@@ -3475,15 +3627,14 @@
         document.getElementById('b2d-tag-badge').textContent = q2.tag;
         document.getElementById('b2d-title').textContent = q2.title;
         document.getElementById('b2d-stem').textContent = q2.stem;
-        document.getElementById('b2d-svg-wrap').innerHTML = render2DSvg(q2, false);
 
         const mBadge = document.getElementById('b2d-mode-badge');
         if (q2.mode === 'grip') {
-          mBadge.textContent = '👍 安培右手定則（握拳）';
-          mBadge.className = 'px-3 py-1 rounded-xl text-xs sm:text-sm font-black bg-blue-600 text-white shadow-xs';
+          mBadge.textContent = '👍 握拳定則';
+          mBadge.className = 'px-2.5 py-1 rounded-xl text-xs font-black bg-blue-600 text-white';
         } else {
-          mBadge.textContent = '👋 右手開掌定則（受力）';
-          mBadge.className = 'px-3 py-1 rounded-xl text-xs sm:text-sm font-black bg-emerald-600 text-white shadow-xs';
+          mBadge.textContent = '👋 開掌受力';
+          mBadge.className = 'px-2.5 py-1 rounded-xl text-xs font-black bg-emerald-600 text-white';
         }
 
         // 渲染四個選擇題選項卡片
@@ -3492,32 +3643,32 @@
         q2.choices.forEach((choiceText, ci) => {
           const item = document.createElement('div');
           item.id = `b2d-choice-${ci}`;
-          item.className = 'px-3.5 py-2.5 rounded-2xl border-2 border-[#e5e0d5] bg-[#faf8f4] text-sm sm:text-base font-extrabold text-slate-800 transition-all';
+          item.className = 'px-3 py-2 rounded-xl border-2 border-[#e5e0d5] bg-[#faf8f4] text-xs sm:text-sm font-extrabold text-slate-800 transition-all';
           item.textContent = choiceText;
           cGrid.appendChild(item);
         });
 
         // 重置答題狀態橫幅
         const banner = document.getElementById('b2d-answer-banner');
-        banner.className = 'rounded-2xl border-2 border-amber-200 bg-amber-50/75 px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-all';
+        banner.className = 'rounded-2xl border-2 border-amber-200 bg-amber-50/75 p-3 flex flex-col gap-1.5 transition-all';
         document.getElementById('b2d-answer-icon').textContent = '🎯';
-        document.getElementById('b2d-answer-heading').className = 'text-sm sm:text-base font-black text-amber-900';
+        document.getElementById('b2d-answer-heading').className = 'text-xs sm:text-sm font-black text-amber-900';
         document.getElementById('b2d-answer-heading').textContent = q2.mode === 'grip'
-          ? '請擺出右手握拳 👍，將大拇指對準正確方向！'
-          : '請擺出右手開掌 👋，同時對準電流 I、磁場 B 與受力 F！';
-        document.getElementById('b2d-answer-explain').className = 'text-xs sm:text-sm font-semibold text-amber-800/90 mt-0.5 leading-relaxed';
-        document.getElementById('b2d-answer-explain').textContent = `維持對準 ${APP.holdTargetSec.toFixed(1)} 秒即自動揭曉正確選項與詳解（容許誤差 ±${APP.toleranceDeg}°）`;
+          ? '在中央 2D 圖上擺出右手 👍 對準方向！'
+          : '在中央 2D 圖上擺出右手 👋 對準 I、B、F！';
+        document.getElementById('b2d-answer-explain').className = 'text-xs font-semibold text-amber-800/90 leading-relaxed';
+        document.getElementById('b2d-answer-explain').textContent = `維持對準 ${APP.holdTargetSec.toFixed(1)} 秒即自動亮起正解圖層與詳解（±${APP.toleranceDeg}°）`;
         document.getElementById('b2d-answer-pill').classList.add('hidden');
 
         // 隱藏未解開前欲求軸向的直接破梗提示
         if (q2.mode === 'palm') {
-          document.getElementById('palm-hint-I').textContent = q2.askTarget === 'I' ? '❓ 依題目條件反推電流方向' : '請依 2D 題圖對準電流方向';
-          document.getElementById('palm-hint-B').textContent = q2.askTarget === 'B' ? '❓ 依題目條件反推磁場方向' : '請依 2D 題圖對準磁場方向';
-          document.getElementById('palm-hint-F').textContent = q2.askTarget === 'F' ? '❓ 對準 I、B 後找出掌心受力' : '請依 2D 題圖對準已知受力';
+          document.getElementById('palm-hint-I').textContent = q2.askTarget === 'I' ? '❓ 依題目條件反推電流方向' : '請依背景 2D 圖對準電流方向';
+          document.getElementById('palm-hint-B').textContent = q2.askTarget === 'B' ? '❓ 依題目條件反推磁場方向' : '請依背景 2D 圖對準磁場方向';
+          document.getElementById('palm-hint-F').textContent = q2.askTarget === 'F' ? '❓ 對準 I、B 後找出掌心受力' : '請依背景 2D 圖對準已知受力';
         }
 
         applyHandModeVisuals(q2.mode);
-        buildPaperPureAxisStage(q2);
+        build2DMixedStage(q2);
         updateLegendBar(q2.mode, q2.thumbMeaning || 'I');
         if (APP.inputSource === 'sim') nudgeSimAwayFromAnswer();
         sendStateToPhone();
@@ -3986,22 +4137,22 @@
       document.getElementById('lock-hud').classList.add('hidden');
 
       if (data.is2D) {
-        // 2D 經典題庫：動態重繪 2D SVG 亮起正解圖層 + 高亮正確選項 + 顯示詳細物理詳解！
+        // 2D 混合 3D 模式：直接在中央 3D 舞台的 2D 考題背景板上亮起正解圖層 + 左欄高亮正確選項與詳解！
         const q2 = data.raw;
-        document.getElementById('b2d-svg-wrap').innerHTML = render2DSvg(q2, true);
+        update2DBackdropTexture(q2, true);
 
         const winChoice = document.getElementById(`b2d-choice-${q2.correctIdx}`);
         if (winChoice) {
-          winChoice.className = 'px-3.5 py-2.5 rounded-2xl border-2 border-emerald-500 bg-emerald-100 text-sm sm:text-base font-black text-emerald-900 shadow-sm animate-pop-in';
+          winChoice.className = 'px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-100 text-xs sm:text-sm font-black text-emerald-900 shadow-sm animate-pop-in';
           winChoice.textContent = `✅ ${q2.choices[q2.correctIdx]}`;
         }
 
         const banner = document.getElementById('b2d-answer-banner');
-        banner.className = 'rounded-2xl border-2 border-emerald-500 bg-emerald-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-all shadow-md animate-pop-in';
+        banner.className = 'rounded-2xl border-2 border-emerald-500 bg-emerald-50 p-3 flex flex-col gap-1.5 transition-all shadow-md animate-pop-in';
         document.getElementById('b2d-answer-icon').textContent = '🎉';
-        document.getElementById('b2d-answer-heading').className = 'text-base sm:text-lg font-black text-emerald-800';
-        document.getElementById('b2d-answer-heading').textContent = `答對了！${q2.answerSummary}`;
-        document.getElementById('b2d-answer-explain').className = 'text-xs sm:text-sm font-bold text-emerald-800/90 mt-0.5 leading-relaxed';
+        document.getElementById('b2d-answer-heading').className = 'text-xs sm:text-sm font-black text-emerald-800';
+        document.getElementById('b2d-answer-heading').textContent = `答對了！`;
+        document.getElementById('b2d-answer-explain').className = 'text-xs font-bold text-emerald-800/90 leading-relaxed';
         document.getElementById('b2d-answer-explain').textContent = q2.explanation;
 
         const pill = document.getElementById('b2d-answer-pill');
