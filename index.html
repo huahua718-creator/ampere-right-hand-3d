@@ -2215,22 +2215,29 @@
       switch (q.diagram) {
         case 'wire_dot_compass_right':
           body = `
-            ${solved ? `<circle cx="230" cy="140" r="95" fill="none" stroke="${C_B}" stroke-width="2.5" stroke-dasharray="8 6" opacity="0.65"/>
-              <path d="M 325 140 L 315 160 M 325 140 L 335 160" stroke="${C_B}" stroke-width="3.5" stroke-linecap="round"/>
-              <text x="230" y="34" text-anchor="middle" font-size="17" font-weight="900" fill="${C_B}">逆時針磁力線 B</text>` : ''}
-            ${symDot(230, 140, 28, C_I, '#fff7ed')}
-            <text x="230" y="196" text-anchor="middle" font-size="20" font-weight="900" fill="${C_I}">導線電流 I（. 穿出紙面）</text>
-            ${compass(455, 140, 0, 'P 點磁針')}
+            ${solved ? `<circle cx="340" cy="140" r="95" fill="none" stroke="${C_B}" stroke-width="2.5" stroke-dasharray="8 6" opacity="0.65"/>
+              <path d="M 435 140 L 425 160 M 435 140 L 445 160" stroke="${C_B}" stroke-width="3.5" stroke-linecap="round"/>
+              <text x="340" y="34" text-anchor="middle" font-size="17" font-weight="900" fill="${C_B}">逆時針磁力線 B</text>` : ''}
+            ${symDot(340, 140, 28, C_I, '#fff7ed')}
+            <text x="165" y="146" text-anchor="middle" font-size="19" font-weight="900" fill="${C_I}">導線電流 I（. 穿出）</text>
+            ${compass(530, 140, 0, 'P 點磁針')}
           `;
           break;
 
         case 'wire_cross_compass_bottom':
           body = `
-            ${solved ? `<circle cx="340" cy="100" r="88" fill="none" stroke="${C_B}" stroke-width="2.5" stroke-dasharray="8 6" opacity="0.65"/>
-              <text x="485" y="105" font-size="17" font-weight="900" fill="${C_B}">順時針磁力線 B</text>` : ''}
-            ${symCross(340, 100, 26, C_I, '#fff7ed')}
-            <text x="190" y="106" text-anchor="middle" font-size="20" font-weight="900" fill="${C_I}">電流 I（× 穿入）</text>
-            ${compass(340, 206, 270, 'Q 點磁針')}
+            ${solved ? `<circle cx="340" cy="126" r="82" fill="none" stroke="${C_B}" stroke-width="2.5" stroke-dasharray="8 6" opacity="0.65"/>
+              <text x="510" y="120" text-anchor="middle" font-size="17" font-weight="900" fill="${C_B}">順時針磁力線 B</text>` : ''}
+            ${symCross(340, 126, 26, C_I, '#fff7ed')}
+            <text x="175" y="132" text-anchor="middle" font-size="19" font-weight="900" fill="${C_I}">導線電流 I（× 穿入）</text>
+            <circle cx="340" cy="222" r="${solved ? 32 : 30}" fill="${solved ? '#ecfdf5' : '#f8fafc'}" stroke="${solved ? '#059669' : '#475569'}" stroke-width="${solved ? 3.5 : 3}"/>
+            ${solved ? `<g transform="translate(340,222) rotate(270)">
+                <polygon points="0,-24 7.5,0 -7.5,0" fill="#ef4444"/>
+                <polygon points="0,24 7.5,0 -7.5,0" fill="#94a3b8"/>
+                <circle cx="0" cy="0" r="3.2" fill="#0f172a"/>
+                <text x="0" y="-27" text-anchor="middle" font-size="13" font-weight="900" fill="#dc2626">N</text>
+              </g>` : `<text x="340" y="231" text-anchor="middle" font-size="26" font-weight="900" fill="#64748b">?</text>`}
+            <text x="458" y="228" text-anchor="middle" font-size="18" font-weight="900" fill="${solved ? '#059669' : '#334155'}">Q 點磁針${solved ? '（向左 ←）' : ''}</text>
           `;
           break;
 
@@ -2239,20 +2246,20 @@
             <line x1="340" y1="255" x2="340" y2="42" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
             ${arrow(340, 225, 340, 56, C_I, 7, 'arr-orange')}
             <text x="340" y="28" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">電流 I（向上 ↑）</text>
-            ${solved ? symDot(180, 145, 24, C_F, '#ecfdf5') : `<circle cx="180" cy="145" r="24" fill="#f8fafc" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><text x="180" y="153" text-anchor="middle" font-size="24" font-weight="900" fill="#64748b">?</text>`}
-            <text x="180" y="200" text-anchor="middle" font-size="20" font-weight="900" fill="${solved ? C_F : '#334155'}">A 點${solved ? '：穿出（.）' : '（磁場 = ?）'}</text>
-            ${solved ? symCross(500, 145, 24, C_B, '#eff6ff') : `<circle cx="500" cy="145" r="24" fill="#f8fafc" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><text x="500" y="153" text-anchor="middle" font-size="24" font-weight="900" fill="#64748b">?</text>`}
-            <text x="500" y="200" text-anchor="middle" font-size="20" font-weight="900" fill="${solved ? C_B : '#334155'}">B 點${solved ? '：穿入（×）' : '（磁場 = ?）'}</text>
+            ${solved ? symDot(170, 145, 24, C_F, '#ecfdf5') : `<circle cx="170" cy="145" r="24" fill="#f8fafc" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><text x="170" y="153" text-anchor="middle" font-size="24" font-weight="900" fill="#64748b">?</text>`}
+            <text x="170" y="200" text-anchor="middle" font-size="20" font-weight="900" fill="${solved ? C_F : '#334155'}">A 點${solved ? '：穿出（.）' : '（磁場 = ?）'}</text>
+            ${solved ? symCross(510, 145, 24, C_B, '#eff6ff') : `<circle cx="510" cy="145" r="24" fill="#f8fafc" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><text x="510" y="153" text-anchor="middle" font-size="24" font-weight="900" fill="#64748b">?</text>`}
+            <text x="510" y="200" text-anchor="middle" font-size="20" font-weight="900" fill="${solved ? C_B : '#334155'}">B 點${solved ? '：穿入（×）' : '（磁場 = ?）'}</text>
           `;
           break;
 
         case 'wire_right_P_below':
           body = `
-            <line x1="90" y1="105" x2="575" y2="105" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
-            ${arrow(130, 105, 560, 105, C_I, 7, 'arr-orange')}
-            <text x="340" y="74" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">水平導線電流 I（向右 →）</text>
-            ${solved ? symCross(340, 195, 26, C_B, '#eff6ff') : `<circle cx="340" cy="195" r="26" fill="#f8fafc" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><text x="340" y="204" text-anchor="middle" font-size="26" font-weight="900" fill="#64748b">?</text>`}
-            <text x="340" y="252" text-anchor="middle" font-size="20" font-weight="900" fill="${solved ? C_B : '#334155'}">P 點${solved ? '：磁場穿入紙面（×）' : '（磁場方向 = ?）'}</text>
+            <line x1="90" y1="126" x2="575" y2="126" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
+            ${arrow(130, 126, 560, 126, C_I, 7, 'arr-orange')}
+            <text x="340" y="88" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">水平導線電流 I（向右 →）</text>
+            ${solved ? symCross(340, 206, 24, C_B, '#eff6ff') : `<circle cx="340" cy="206" r="24" fill="#f8fafc" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><text x="340" y="215" text-anchor="middle" font-size="24" font-weight="900" fill="#64748b">?</text>`}
+            <text x="458" y="213" text-anchor="middle" font-size="19" font-weight="900" fill="${solved ? C_B : '#334155'}">P 點${solved ? '：穿入（×）' : '（磁場 = ?）'}</text>
           `;
           break;
 
@@ -2264,9 +2271,9 @@
             <polygon points="325,238 348,226 348,250" fill="${C_I}"/>
             <polygon points="438,155 426,132 450,132" fill="${C_I}"/>
             <polygon points="242,125 230,148 254,148" fill="${C_I}"/>
-            <text x="530" y="78" text-anchor="middle" font-size="20" font-weight="900" fill="${C_I}">順時針電流 I ↻</text>
+            <text x="540" y="78" text-anchor="middle" font-size="20" font-weight="900" fill="${C_I}">順時針電流 I ↻</text>
             ${solved ? symCross(340, 140, 26, C_B, '#eff6ff') : `<circle cx="340" cy="140" r="24" fill="#f8fafc" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><text x="340" y="149" text-anchor="middle" font-size="24" font-weight="900" fill="#64748b">O ?</text>`}
-            ${solved ? `<text x="340" y="192" text-anchor="middle" font-size="18" font-weight="900" fill="${C_B}">圓心磁場 ×（穿入）</text>` : ''}
+            ${solved ? `<text x="530" y="192" text-anchor="middle" font-size="18" font-weight="900" fill="${C_B}">圓心磁場 ×（穿入）</text>` : ''}
           `;
           break;
 
@@ -2278,15 +2285,15 @@
             <polygon points="355,238 332,226 332,250" fill="${C_I}"/>
             <polygon points="438,125 426,148 450,148" fill="${C_I}"/>
             <polygon points="242,155 230,132 254,132" fill="${C_I}"/>
-            <text x="530" y="78" text-anchor="middle" font-size="20" font-weight="900" fill="${C_I}">逆時針電流 I ↺</text>
+            <text x="540" y="78" text-anchor="middle" font-size="20" font-weight="900" fill="${C_I}">逆時針電流 I ↺</text>
             ${solved ? symDot(340, 140, 26, C_F, '#ecfdf5') : `<circle cx="340" cy="140" r="24" fill="#f8fafc" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><text x="340" y="149" text-anchor="middle" font-size="24" font-weight="900" fill="#64748b">O ?</text>`}
-            ${solved ? `<text x="340" y="192" text-anchor="middle" font-size="18" font-weight="900" fill="${C_F}">圓心磁場 .（穿出）</text>` : ''}
+            ${solved ? `<text x="530" y="192" text-anchor="middle" font-size="18" font-weight="900" fill="${C_F}">圓心磁場 .（穿出）</text>` : ''}
           `;
           break;
 
         case 'solenoid_dot_top_cross_bottom':
           body = `
-            <!-- 螺線管剖面外框 -->
+            <!-- 螺線管剖面外框（置中） -->
             <rect x="170" y="80" width="340" height="120" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="3" stroke-dasharray="8 5"/>
             ${[215, 278, 340, 402, 465].map(x => symDot(x, 76, 17, C_I, '#fff7ed')).join('')}
             ${[215, 278, 340, 402, 465].map(x => symCross(x, 204, 17, C_I, '#fff7ed')).join('')}
@@ -2303,12 +2310,12 @@
         case 'force_Iright_Bcross':
           body = `
             ${fieldGrid('cross')}
-            <text x="560" y="28" text-anchor="end" font-size="18" font-weight="900" fill="${C_B}">均勻磁場 B（× 穿入紙面）</text>
-            <line x1="115" y1="155" x2="550" y2="155" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
-            ${arrow(150, 155, 535, 155, C_I, 7, 'arr-orange')}
-            <text x="340" y="192" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">電流 I →</text>
-            ${solved ? `${arrow(340, 148, 340, 52, C_F, 8, 'arr-green')}
-              <text x="415" y="88" font-size="22" font-weight="900" fill="${C_F}">磁力 F ↑</text>` : ''}
+            <text x="575" y="28" text-anchor="end" font-size="18" font-weight="900" fill="${C_B}">均勻磁場 B（× 穿入紙面）</text>
+            <line x1="120" y1="140" x2="560" y2="140" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+            ${arrow(150, 140, 535, 140, C_I, 7, 'arr-orange')}
+            <text x="200" y="182" text-anchor="middle" font-size="21" font-weight="900" fill="${C_I}">電流 I →</text>
+            ${solved ? `${arrow(340, 134, 340, 46, C_F, 8, 'arr-green')}
+              <text x="420" y="78" font-size="22" font-weight="900" fill="${C_F}">磁力 F ↑</text>` : ''}
           `;
           break;
 
@@ -2316,25 +2323,23 @@
           body = `
             ${fieldGrid('dot')}
             <text x="575" y="28" text-anchor="end" font-size="18" font-weight="900" fill="${C_B}">均勻磁場 B（. 穿出紙面）</text>
-            <line x1="310" y1="245" x2="310" y2="48" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
-            ${arrow(310, 220, 310, 62, C_I, 7, 'arr-orange')}
-            <text x="235" y="146" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">電流 I ↑</text>
-            ${solved ? `${arrow(320, 140, 445, 140, C_F, 8, 'arr-green')}
-              <text x="488" y="148" font-size="22" font-weight="900" fill="${C_F}">磁力 F →</text>` : ''}
+            <line x1="340" y1="245" x2="340" y2="48" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+            ${arrow(340, 220, 340, 62, C_I, 7, 'arr-orange')}
+            <text x="242" y="146" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">電流 I ↑</text>
+            ${solved ? `${arrow(352, 140, 485, 140, C_F, 8, 'arr-green')}
+              <text x="530" y="148" font-size="22" font-weight="900" fill="${C_F}">磁力 F →</text>` : ''}
           `;
           break;
 
         case 'magnet_NS_Icross':
           body = `
-            <!-- 左 N 極、右 S 極 -->
+            <!-- 左 N 極、右 S 極，中央穿入導線 × -->
             <rect x="45" y="65" width="90" height="150" rx="14" fill="#ef4444" stroke="#b91c1c" stroke-width="3"/>
             <text x="90" y="152" text-anchor="middle" font-size="42" font-weight="900" fill="#ffffff">N</text>
             <rect x="545" y="65" width="90" height="150" rx="14" fill="#2563eb" stroke="#1d4ed8" stroke-width="3"/>
             <text x="590" y="152" text-anchor="middle" font-size="42" font-weight="900" fill="#ffffff">S</text>
-            <!-- 磁場線向右 -->
             ${[92, 140, 188].map(y => arrow(150, y, 525, y, C_B, 3.5, 'arr-blue')).join('')}
             <text x="450" y="80" font-size="18" font-weight="900" fill="${C_B}">磁場 B →</text>
-            <!-- 中央穿入導線 × -->
             ${symCross(340, 140, 26, C_I, '#fff7ed')}
             <text x="340" y="52" text-anchor="middle" font-size="20" font-weight="900" fill="${C_I}">導線電流 I（× 穿入紙面）</text>
             ${solved ? `${arrow(340, 170, 340, 255, C_F, 8, 'arr-green')}
@@ -2344,87 +2349,91 @@
 
         case 'motor_coil_AB':
           body = `
-            <rect x="36" y="55" width="84" height="170" rx="14" fill="#ef4444" stroke="#b91c1c" stroke-width="3"/>
-            <text x="78" y="152" text-anchor="middle" font-size="40" font-weight="900" fill="#ffffff">N</text>
-            <rect x="560" y="55" width="84" height="170" rx="14" fill="#2563eb" stroke="#1d4ed8" stroke-width="3"/>
-            <text x="602" y="152" text-anchor="middle" font-size="40" font-weight="900" fill="#ffffff">S</text>
-            ${[85, 140, 195].map(y => `<line x1="132" y1="${y}" x2="544" y2="${y}" stroke="${C_B}" stroke-width="2.5" stroke-dasharray="8 6" opacity="0.55" marker-end="url(#arr-blue)"/>`).join('')}
-            <text x="340" y="38" text-anchor="middle" font-size="18" font-weight="900" fill="${C_B}">磁場 B（由 N → S）</text>
-            <!-- 矩形線圈 ABCD -->
-            <rect x="235" y="72" width="210" height="136" fill="none" stroke="${C_I}" stroke-width="8" rx="6"/>
-            <polygon points="235,126 223,150 247,150" fill="${C_I}"/>
-            <polygon points="445,154 433,130 457,130" fill="${C_I}"/>
-            <text x="206" y="74" font-size="20" font-weight="900" fill="#0f172a">B</text>
-            <text x="206" y="218" font-size="20" font-weight="900" fill="#0f172a">A</text>
-            <text x="460" y="74" font-size="20" font-weight="900" fill="#0f172a">C</text>
-            <text x="460" y="218" font-size="20" font-weight="900" fill="#0f172a">D</text>
-            <text x="182" y="148" text-anchor="middle" font-size="18" font-weight="900" fill="${C_I}">I ↑</text>
-            ${solved ? `${symCross(235, 140, 20, C_F, '#ecfdf5')}
-              <text x="235" y="252" text-anchor="middle" font-size="19" font-weight="900" fill="${C_F}">AB 段受力：×（穿入紙面）</text>` :
-              `<text x="340" y="252" text-anchor="middle" font-size="19" font-weight="900" fill="#475569">請問左側 AB 導線受力方向 = ?</text>`}
+            <!-- 將需右手判斷之左側導線 AB 移至正中央 x=340！ -->
+            <rect x="34" y="55" width="80" height="170" rx="14" fill="#ef4444" stroke="#b91c1c" stroke-width="3"/>
+            <text x="74" y="152" text-anchor="middle" font-size="38" font-weight="900" fill="#ffffff">N</text>
+            <rect x="566" y="55" width="80" height="170" rx="14" fill="#2563eb" stroke="#1d4ed8" stroke-width="3"/>
+            <text x="606" y="152" text-anchor="middle" font-size="38" font-weight="900" fill="#ffffff">S</text>
+            ${[85, 140, 195].map(y => `<line x1="126" y1="${y}" x2="550" y2="${y}" stroke="${C_B}" stroke-width="2.5" stroke-dasharray="8 6" opacity="0.55" marker-end="url(#arr-blue)"/>`).join('')}
+            <text x="235" y="38" text-anchor="middle" font-size="18" font-weight="900" fill="${C_B}">磁場 B（由 N → S）</text>
+            <!-- 矩形線圈 ABCD（AB 段位於 x=340 中央） -->
+            <rect x="340" y="72" width="176" height="136" fill="none" stroke="${C_I}" stroke-width="8" rx="6"/>
+            <polygon points="340,126 328,150 352,150" fill="${C_I}"/>
+            <polygon points="516,154 504,130 528,130" fill="${C_I}"/>
+            <text x="312" y="74" font-size="20" font-weight="900" fill="#0f172a">B</text>
+            <text x="312" y="218" font-size="20" font-weight="900" fill="#0f172a">A</text>
+            <text x="530" y="74" font-size="20" font-weight="900" fill="#0f172a">C</text>
+            <text x="530" y="218" font-size="20" font-weight="900" fill="#0f172a">D</text>
+            <text x="275" y="148" text-anchor="middle" font-size="19" font-weight="900" fill="${C_I}">AB 電流 I ↑</text>
+            ${solved ? `${symCross(340, 140, 21, C_F, '#ecfdf5')}
+              <text x="340" y="252" text-anchor="middle" font-size="19" font-weight="900" fill="${C_F}">AB 段受力：×（穿入紙面）</text>` :
+              `<text x="340" y="252" text-anchor="middle" font-size="19" font-weight="900" fill="#475569">請問中央 AB 導線受力方向 = ?</text>`}
           `;
           break;
 
         case 'parallel_wires_same':
           body = `
-            <!-- 導線 A -->
-            <line x1="210" y1="245" x2="210" y2="48" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
-            ${arrow(210, 225, 210, 62, C_I, 7, 'arr-orange')}
-            <text x="210" y="34" text-anchor="middle" font-size="20" font-weight="900" fill="${C_I}">導線 A（I ↑）</text>
-            <!-- 導線 A 在導線 B 處建立之穿入磁場 × -->
-            ${[85, 140, 195].map(y => symCross(470, y, 15, C_B, '#eff6ff')).join('')}
-            <text x="565" y="110" text-anchor="middle" font-size="16" font-weight="900" fill="${C_B}">A 產生的磁場</text>
-            <text x="565" y="132" text-anchor="middle" font-size="16" font-weight="900" fill="${C_B}">（× 穿入紙面）</text>
-            <!-- 導線 B -->
-            <line x1="470" y1="245" x2="470" y2="48" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
-            ${arrow(470, 225, 470, 62, C_I, 7, 'arr-orange')}
-            <text x="470" y="34" text-anchor="middle" font-size="20" font-weight="900" fill="${C_I}">導線 B（I ↑）</text>
-            ${solved ? `${arrow(460, 140, 345, 140, C_F, 8, 'arr-green')}
-              <text x="395" y="122" text-anchor="middle" font-size="20" font-weight="900" fill="${C_F}">受力 F ←（相吸）</text>` : ''}
+            <!-- 導線 A（左側來源電流） -->
+            <line x1="150" y1="245" x2="150" y2="48" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
+            ${arrow(150, 225, 150, 62, C_I, 7, 'arr-orange')}
+            <text x="150" y="34" text-anchor="middle" font-size="20" font-weight="900" fill="${C_I}">導線 A（I ↑）</text>
+            <!-- 將需右手判斷的目標導線 B 移至正中央 x=340！ -->
+            ${[82, 140, 198].map(y => symCross(340, y, 16, C_B, '#eff6ff')).join('')}
+            <line x1="340" y1="245" x2="340" y2="48" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
+            ${arrow(340, 225, 340, 62, C_I, 7, 'arr-orange')}
+            <text x="340" y="34" text-anchor="middle" font-size="20" font-weight="900" fill="${C_I}">導線 B（I ↑・判斷目標）</text>
+            <text x="530" y="122" text-anchor="middle" font-size="17" font-weight="900" fill="${C_B}">A 在導線 B 處建立</text>
+            <text x="530" y="146" text-anchor="middle" font-size="17" font-weight="900" fill="${C_B}">穿入磁場 B（×）</text>
+            ${solved ? `${arrow(330, 140, 215, 140, C_F, 8, 'arr-green')}
+              <text x="245" y="120" text-anchor="middle" font-size="20" font-weight="900" fill="${C_F}">受力 F ←（相吸）</text>` : ''}
           `;
           break;
 
         case 'particle_proton_right_Bcross':
           body = `
-            <rect x="240" y="24" width="390" height="232" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="2.5" stroke-dasharray="7 5"/>
-            ${fieldGrid('cross', 280, 595, 58, 222, 4, 3)}
+            <!-- 磁場邊界延伸至中央，讓粒子進入受力區對準 x=340, y=140 -->
+            <rect x="260" y="24" width="370" height="232" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="2.5" stroke-dasharray="7 5"/>
+            ${fieldGrid('cross', 295, 595, 58, 222, 4, 3)}
             <text x="615" y="46" text-anchor="end" font-size="17" font-weight="900" fill="${C_B}">均勻磁場 B（× 穿入）</text>
-            <!-- 質子 p+ -->
-            <circle cx="110" cy="148" r="26" fill="${C_I}" stroke="#9a3412" stroke-width="3"/>
-            <text x="110" y="156" text-anchor="middle" font-size="22" font-weight="900" fill="#ffffff">p⁺</text>
-            ${arrow(140, 148, 232, 148, C_I, 6, 'arr-orange')}
-            <text x="182" y="132" text-anchor="middle" font-size="19" font-weight="900" fill="${C_I}">v →</text>
-            ${solved ? `<path d="M 240 148 Q 365 148 415 56" fill="none" stroke="${C_F}" stroke-width="6" stroke-dasharray="10 6" marker-end="url(#arr-green)"/>
-              <text x="425" y="118" font-size="21" font-weight="900" fill="${C_F}">受力向上 ↑ 偏轉</text>` : ''}
+            <!-- 質子 p+ 與進入中心之速度向量 -->
+            <circle cx="145" cy="140" r="25" fill="${C_I}" stroke="#9a3412" stroke-width="3"/>
+            <text x="145" y="148" text-anchor="middle" font-size="21" font-weight="900" fill="#ffffff">p⁺</text>
+            ${arrow(175, 140, 326, 140, C_I, 6, 'arr-orange')}
+            <text x="220" y="122" text-anchor="middle" font-size="18" font-weight="900" fill="${C_I}">v（等效 I）→</text>
+            <circle cx="340" cy="140" r="7" fill="${C_I}"/>
+            ${solved ? `<path d="M 340 140 Q 435 140 485 56" fill="none" stroke="${C_F}" stroke-width="6" stroke-dasharray="10 6" marker-end="url(#arr-green)"/>
+              <text x="485" y="116" font-size="21" font-weight="900" fill="${C_F}">受力向上 ↑ 偏轉</text>` : ''}
           `;
           break;
 
         case 'particle_electron_right_Bcross':
           body = `
-            <rect x="240" y="24" width="390" height="232" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="2.5" stroke-dasharray="7 5"/>
-            ${fieldGrid('cross', 280, 595, 58, 222, 4, 3)}
+            <!-- 磁場邊界延伸至中央，讓粒子進入受力區對準 x=340, y=140 -->
+            <rect x="260" y="24" width="370" height="232" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="2.5" stroke-dasharray="7 5"/>
+            ${fieldGrid('cross', 295, 595, 58, 222, 4, 3)}
             <text x="615" y="46" text-anchor="end" font-size="17" font-weight="900" fill="${C_B}">均勻磁場 B（× 穿入）</text>
             <!-- 電子 e- -->
-            <circle cx="110" cy="132" r="26" fill="${C_E}" stroke="#5b21b6" stroke-width="3"/>
-            <text x="110" y="140" text-anchor="middle" font-size="22" font-weight="900" fill="#ffffff">e⁻</text>
-            ${arrow(140, 132, 232, 132, C_E, 6, 'arr-purple')}
-            <text x="182" y="114" text-anchor="middle" font-size="19" font-weight="900" fill="${C_E}">v →</text>
-            <text x="125" y="190" text-anchor="middle" font-size="16" font-weight="900" fill="${C_I}">等效電流 I ←</text>
-            ${solved ? `<path d="M 240 132 Q 365 132 415 228" fill="none" stroke="${C_F}" stroke-width="6" stroke-dasharray="10 6" marker-end="url(#arr-green)"/>
-              <text x="425" y="182" font-size="21" font-weight="900" fill="${C_F}">受力向下 ↓ 偏轉</text>` : ''}
+            <circle cx="145" cy="140" r="25" fill="${C_E}" stroke="#5b21b6" stroke-width="3"/>
+            <text x="145" y="148" text-anchor="middle" font-size="21" font-weight="900" fill="#ffffff">e⁻</text>
+            ${arrow(175, 140, 326, 140, C_E, 6, 'arr-purple')}
+            <text x="210" y="122" text-anchor="middle" font-size="18" font-weight="900" fill="${C_E}">v →</text>
+            <text x="160" y="198" text-anchor="middle" font-size="17" font-weight="900" fill="${C_I}">等效電流 I ←</text>
+            <circle cx="340" cy="140" r="7" fill="${C_I}"/>
+            ${solved ? `<path d="M 340 140 Q 435 140 485 224" fill="none" stroke="${C_F}" stroke-width="6" stroke-dasharray="10 6" marker-end="url(#arr-green)"/>
+              <text x="485" y="180" font-size="21" font-weight="900" fill="${C_F}">受力向下 ↓ 偏轉</text>` : ''}
           `;
           break;
 
         case 'reverse_find_B':
           body = `
             <rect x="70" y="24" width="540" height="232" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="8 6"/>
-            ${solved ? fieldGrid('dot', 110, 570, 54, 226, 5, 3) : `<text x="580" y="58" text-anchor="end" font-size="22" font-weight="900" fill="${C_B}">均勻磁場 B = ?（. 或 ×）</text>`}
+            ${solved ? fieldGrid('dot', 110, 570, 54, 226, 5, 3) : `<text x="580" y="54" text-anchor="end" font-size="22" font-weight="900" fill="${C_B}">均勻磁場 B = ?（. 或 ×）</text>`}
             ${solved ? `<text x="580" y="54" text-anchor="end" font-size="20" font-weight="900" fill="${C_B}">✅ 磁場 B 穿出紙面（.）</text>` : ''}
-            <line x1="130" y1="165" x2="550" y2="165" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
-            ${arrow(525, 165, 150, 165, C_I, 7, 'arr-orange')}
-            <text x="340" y="206" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">已知電流 I ←（向左）</text>
-            ${arrow(340, 158, 340, 62, C_F, 8, 'arr-green')}
-            <text x="435" y="102" font-size="22" font-weight="900" fill="${C_F}">已知磁力 F ↑</text>
+            <line x1="130" y1="150" x2="550" y2="150" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+            ${arrow(525, 150, 150, 150, C_I, 7, 'arr-orange')}
+            <text x="340" y="196" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">已知電流 I ←（向左）</text>
+            ${arrow(340, 142, 340, 52, C_F, 8, 'arr-green')}
+            <text x="435" y="96" font-size="22" font-weight="900" fill="${C_F}">已知磁力 F ↑</text>
           `;
           break;
 
@@ -2432,12 +2441,12 @@
           body = `
             ${fieldGrid('dot')}
             <text x="585" y="30" text-anchor="end" font-size="18" font-weight="900" fill="${C_B}">均勻磁場 B（. 穿出紙面）</text>
-            <line x1="120" y1="168" x2="560" y2="168" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
-            ${solved ? `${arrow(525, 168, 150, 168, C_I, 7, 'arr-orange')}
-              <text x="340" y="212" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">✅ 電流方向：向左 ←</text>`
-              : `<text x="340" y="212" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">電流 I = ?（向左或向右）</text>`}
-            ${arrow(340, 160, 340, 64, C_F, 8, 'arr-green')}
-            <text x="435" y="104" font-size="22" font-weight="900" fill="${C_F}">已知磁力 F ↑</text>
+            <line x1="120" y1="150" x2="560" y2="150" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+            ${solved ? `${arrow(525, 150, 150, 150, C_I, 7, 'arr-orange')}
+              <text x="340" y="198" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">✅ 電流方向：向左 ←</text>`
+              : `<text x="340" y="198" text-anchor="middle" font-size="22" font-weight="900" fill="${C_I}">電流 I = ?（向左或向右）</text>`}
+            ${arrow(340, 142, 340, 52, C_F, 8, 'arr-green')}
+            <text x="435" y="96" font-size="22" font-weight="900" fill="${C_F}">已知磁力 F ↑</text>
           `;
           break;
       }
@@ -2648,11 +2657,16 @@
     // =========================================================================
     let scene, camera, renderer, orbitControls;
     let handRootGroup;         // 主右手群組（套用四元數旋轉）
+    let handBodyMeshGroup;     // 實體手掌與手指幾何（2D 模式時隱藏改用精簡箭頭與圓環）
     let fingerJoints = [];     // 四指關節 [{ mcp, pip, dip }]
     let thumbJoints = null;    // 大拇指關節 { cmc, mcp }
     let gadgetWireGroup, gadgetSolenoidGroup, gadgetPalmGroup;
     let handCueGripGroup = null;
     let cueGripRefs = {};
+    let simple2DGripGroup = null;
+    let simple2DPalmGroup = null;
+    let simple2DGripRefs = {};
+    let showHandIn2D = false;
     let wireFlowArrows = [];
     let solenoidFlowArrows = [];
 
@@ -2823,6 +2837,8 @@
      */
     function buildJointedHandCore(withCuffTex = true) {
       const grp = new THREE.Group();
+      const bodyGroup = new THREE.Group();
+      grp.add(bodyGroup);
 
       const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c29b, roughness: 0.52, metalness: 0.04 });
       const palmLineMat = new THREE.MeshStandardMaterial({ color: 0xd99b72, roughness: 0.7 });
@@ -2834,33 +2850,33 @@
 
       // 1. 手掌主體
       const palmMesh = new THREE.Mesh(new THREE.BoxGeometry(1.52, 1.56, 0.46), skinMat);
-      grp.add(palmMesh);
+      bodyGroup.add(palmMesh);
 
       const sideCapGeo = new THREE.CapsuleGeometry(0.23, 1.15, 8, 14);
       const leftEdge = new THREE.Mesh(sideCapGeo, skinMat);
       leftEdge.position.set(-0.74, 0, 0);
       const rightEdge = new THREE.Mesh(sideCapGeo, skinMat);
       rightEdge.position.set(0.74, 0, 0);
-      grp.add(leftEdge, rightEdge);
+      bodyGroup.add(leftEdge, rightEdge);
 
       const thenar = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 16), skinMat);
       thenar.scale.set(0.9, 1.25, 0.65);
       thenar.position.set(0.42, -0.25, 0.14);
-      grp.add(thenar);
+      bodyGroup.add(thenar);
 
       const crease = new THREE.Mesh(new THREE.CapsuleGeometry(0.025, 0.95, 4, 8), palmLineMat);
       crease.rotation.z = Math.PI / 2 + 0.15;
       crease.position.set(-0.05, 0.22, 0.235);
-      grp.add(crease);
+      bodyGroup.add(crease);
 
       // 2. 手腕與「R 右手」袖口
       const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.62, 0.58, 22), skinMat);
       wrist.position.set(0, -0.98, 0);
-      grp.add(wrist);
+      bodyGroup.add(wrist);
 
       const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.72, 0.72, 26), cuffMat);
       cuff.position.set(0, -1.48, 0);
-      grp.add(cuff);
+      bodyGroup.add(cuff);
 
       // 3. 四指（食指 +X 側，小指 -X 側；rotation.x > 0 向 +Z 掌心捲曲）
       const fingerSpecs = [
@@ -2896,7 +2912,7 @@
 
         pip.add(dip);
         mcp.add(pip);
-        grp.add(mcp);
+        bodyGroup.add(mcp);
         joints.push({ mcp, pip, dip });
       }
 
@@ -2921,17 +2937,18 @@
       tMcp.add(tNail);
 
       cmc.add(tMcp);
-      grp.add(cmc);
+      bodyGroup.add(cmc);
 
-      return { group: grp, fingerJoints: joints, thumbJoints: { cmc, mcp: tMcp } };
+      return { group: grp, bodyGroup, fingerJoints: joints, thumbJoints: { cmc, mcp: tMcp } };
     }
 
     /**
-     * 建構主手勢群組與 3 套立體物理教具（長直導線 / 螺線管 / 右手開掌）+ 輕量方向提示箭頭
+     * 建構主手勢群組與 3 套立體物理教具（長直導線 / 螺線管 / 右手開掌）+ 輕量方向提示箭頭 + 2D 精簡不遮擋指標
      */
     function buildProceduralRightHand() {
       const built = buildJointedHandCore(true);
       handRootGroup = built.group;
+      handBodyMeshGroup = built.bodyGroup;
       fingerJoints = built.fingerJoints;
       thumbJoints = built.thumbJoints;
 
@@ -3098,21 +3115,116 @@
       cueGripRefs = { thumbArrow: cueThumbArr, curlGroup: cueRingGroup, thumbLabel: null, curlLabel: null };
       handRootGroup.add(handCueGripGroup);
 
+      // ---------- 5. 2D 混合模式專用：精簡握拳（單箭頭＋空心圓環，不遮擋背景題目） ----------
+      simple2DGripGroup = new THREE.Group();
+      const s2CenterDot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 18, 16),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35 })
+      );
+      simple2DGripGroup.add(s2CenterDot);
+
+      const s2ThumbArr = createSolidArrow(2.15, 0xea580c, 0.08, 0.44, 0.22);
+      s2ThumbArr.rotation.z = -Math.PI / 2;
+      s2ThumbArr.position.set(-0.35, 0, 0);
+      simple2DGripGroup.add(s2ThumbArr);
+
+      const s2RingGroup = new THREE.Group();
+      const make2DYzArc = (startTh) => {
+        const g = new THREE.Group();
+        const mat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.26, emissive: 0x2563eb, emissiveIntensity: 0.24 });
+        const R = 1.08, arc = Math.PI * 0.74, segs = 28;
+        const pts = [];
+        for (let i = 0; i <= segs; i++) {
+          const th = startTh + (arc * i) / segs;
+          pts.push(new THREE.Vector3(0, R * Math.cos(th), R * Math.sin(th)));
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.052, 12, false), mat));
+        const endTh = startTh + arc;
+        const tip = new THREE.Vector3(0, R * Math.cos(endTh), R * Math.sin(endTh));
+        const tan = new THREE.Vector3(0, -Math.sin(endTh), Math.cos(endTh)).normalize();
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.36, 18), mat);
+        cone.position.copy(tip);
+        cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan);
+        g.add(cone);
+        g.userData.mat = mat;
+        return g;
+      };
+      s2RingGroup.add(make2DYzArc(-0.32), make2DYzArc(Math.PI - 0.32));
+      simple2DGripGroup.add(s2RingGroup);
+      simple2DGripRefs = { thumbArrow: s2ThumbArr, curlGroup: s2RingGroup, thumbLabel: null, curlLabel: null };
+      handRootGroup.add(simple2DGripGroup);
+
+      // ---------- 6. 2D 混合模式專用：精簡開掌（三色單箭頭標示 電流 I / 磁場 B / 磁力 F） ----------
+      simple2DPalmGroup = new THREE.Group();
+      const p2OriginDot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.12, 18, 16),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35 })
+      );
+      simple2DPalmGroup.add(p2OriginDot);
+
+      const s2PalmI = createSolidArrow(2.05, 0xea580c, 0.085, 0.44, 0.22);
+      s2PalmI.rotation.z = -Math.PI / 2;
+      simple2DPalmGroup.add(s2PalmI);
+      const lbl2I = makeTextSprite('I 電流', '#ea580c', '#ffffff', 0.56, 38);
+      lbl2I.position.set(2.68, 0, 0);
+      simple2DPalmGroup.add(lbl2I);
+
+      const s2PalmB = createSolidArrow(2.05, 0x2563eb, 0.085, 0.44, 0.22);
+      simple2DPalmGroup.add(s2PalmB);
+      const lbl2B = makeTextSprite('B 磁場', '#2563eb', '#ffffff', 0.56, 38);
+      lbl2B.position.set(0, 2.55, 0);
+      simple2DPalmGroup.add(lbl2B);
+
+      const s2PalmF = createSolidArrow(2.05, 0x059669, 0.09, 0.46, 0.23);
+      s2PalmF.rotation.x = Math.PI / 2;
+      simple2DPalmGroup.add(s2PalmF);
+      const lbl2F = makeTextSprite('F 磁力', '#059669', '#ffffff', 0.56, 38);
+      lbl2F.position.set(0, 0, 2.62);
+      simple2DPalmGroup.add(lbl2F);
+
+      const s2OrthoMat = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.75 });
+      const mk2DRightAngle = (p1, p2, p3) => new THREE.Line(new THREE.BufferGeometry().setFromPoints([p1, p2, p3]), s2OrthoMat);
+      const s2s = 0.36;
+      simple2DPalmGroup.add(
+        mk2DRightAngle(new THREE.Vector3(s2s, 0, 0), new THREE.Vector3(s2s, s2s, 0), new THREE.Vector3(0, s2s, 0)),
+        mk2DRightAngle(new THREE.Vector3(0, s2s, 0), new THREE.Vector3(0, s2s, s2s), new THREE.Vector3(0, 0, s2s)),
+        mk2DRightAngle(new THREE.Vector3(s2s, 0, 0), new THREE.Vector3(s2s, 0, s2s), new THREE.Vector3(0, 0, s2s))
+      );
+      handRootGroup.add(simple2DPalmGroup);
+
       scene.add(handRootGroup);
     }
 
     function updateGadgetVisibility() {
       if (!gadgetWireGroup || !gadgetSolenoidGroup || !gadgetPalmGroup || !handCueGripGroup) return;
-      if (APP.section === 'builtin' && APP.builtinMode === 'free') {
+      const in2D = (APP.section === 'bank2d');
+
+      if (handBodyMeshGroup) {
+        handBodyMeshGroup.visible = in2D ? showHandIn2D : true;
+      }
+
+      if (in2D) {
+        gadgetWireGroup.visible = false;
+        gadgetSolenoidGroup.visible = false;
+        gadgetPalmGroup.visible = false;
+        handCueGripGroup.visible = false;
+        if (simple2DGripGroup) simple2DGripGroup.visible = (APP.activeHandMode === 'grip');
+        if (simple2DPalmGroup) simple2DPalmGroup.visible = (APP.activeHandMode === 'palm');
+      } else if (APP.section === 'builtin' && APP.builtinMode === 'free') {
         gadgetWireGroup.visible = (APP.freeRule === 'wire');
         gadgetSolenoidGroup.visible = (APP.freeRule === 'solenoid');
         gadgetPalmGroup.visible = (APP.freeRule === 'palm');
         handCueGripGroup.visible = false;
+        if (simple2DGripGroup) simple2DGripGroup.visible = false;
+        if (simple2DPalmGroup) simple2DPalmGroup.visible = false;
       } else {
         gadgetWireGroup.visible = false;
         gadgetSolenoidGroup.visible = false;
         gadgetPalmGroup.visible = (APP.activeHandMode === 'palm');
         handCueGripGroup.visible = (APP.activeHandMode === 'grip');
+        if (simple2DGripGroup) simple2DGripGroup.visible = false;
+        if (simple2DPalmGroup) simple2DPalmGroup.visible = false;
       }
     }
 
@@ -3291,9 +3403,9 @@
           ctx.fillStyle = '#f8fafc';
           ctx.fillRect(14, H - 82, W - 28, 68);
           ctx.fillStyle = '#64748b';
-          ctx.font = 'bold 24px "Noto Sans TC", sans-serif';
+          ctx.font = 'bold 23px "Noto Sans TC", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('✋ 直接拖曳或轉動手機，將前方 3D 右手對準這張 2D 題目圖！（可點右上角「🎥 轉視角」觀察紙面穿出／穿入深度）', W / 2, H - 48);
+          ctx.fillText('✋ 拖曳、鏡頭或手機控制中央 3D 箭頭／圓環對準背景 2D 題目！（點右上角「🎥 轉視角」可觀察穿出／穿入深度）', W / 2, H - 48);
         }
 
         bg2DTexture.needsUpdate = true;
@@ -3308,14 +3420,14 @@
       img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgWithSize)}`;
     }
 
-    // 切換 3D 右手半透明透視模式（2D 混合模式預設開啟，方便同時看清 3D 手勢與背後 2D 圖形！）
+    // 切換 3D 右手半透明透視／2D 輔助顯示手型（2D 模式預設隱藏實體手部僅留箭頭與圓環，不遮擋背景題目）
     function setGhostHandMode(enabled) {
       ghostHandEnabled = Boolean(enabled);
       if (handRootGroup) {
         handRootGroup.traverse((obj) => {
           if (obj.isMesh && obj.material && obj.material.userData && obj.material.userData.isHandBody) {
             obj.material.transparent = ghostHandEnabled;
-            obj.material.opacity = ghostHandEnabled ? 0.66 : 1.0;
+            obj.material.opacity = ghostHandEnabled ? (APP.section === 'bank2d' ? 0.45 : 0.66) : 1.0;
             obj.material.needsUpdate = true;
             obj.renderOrder = ghostHandEnabled ? 6 : 2;
           }
@@ -3324,15 +3436,30 @@
 
       const btn = document.getElementById('btn-toggle-ghost');
       if (btn) {
-        btn.className = ghostHandEnabled
-          ? 'px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-purple-600 text-white transition'
-          : 'px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition';
+        if (APP.section === 'bank2d') {
+          btn.textContent = showHandIn2D ? '👻 隱藏手型' : '👻 顯示手型';
+          btn.className = showHandIn2D
+            ? 'px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-purple-600 text-white transition'
+            : 'px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition';
+        } else {
+          btn.textContent = '👻 透視';
+          btn.className = ghostHandEnabled
+            ? 'px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-purple-600 text-white transition'
+            : 'px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition';
+        }
       }
     }
 
     function toggleGhostHand() {
-      setGhostHandMode(!ghostHandEnabled);
-      showToast(ghostHandEnabled ? '已開啟 3D 手勢半透明透視（背景 2D 圖更清晰）' : '已切換為實體 3D 手勢', '👻');
+      if (APP.section === 'bank2d') {
+        showHandIn2D = !showHandIn2D;
+        updateGadgetVisibility();
+        setGhostHandMode(showHandIn2D);
+        showToast(showHandIn2D ? '已疊加顯示半透明 3D 右手輔助參考' : '已隱藏手型，僅顯示簡化 3D 箭頭與圓環', '👻');
+      } else {
+        setGhostHandMode(!ghostHandEnabled);
+        showToast(ghostHandEnabled ? '已開啟 3D 手勢半透明透視' : '已切換為實體 3D 手勢', '👻');
+      }
       playClickSound(500);
     }
 
@@ -3415,8 +3542,8 @@
     function resetCameraView() {
       if (!camera || !orbitControls) return;
       if (APP.section === 'bank2d') {
-        camera.position.set(0, 0.1, 7.8);
-        orbitControls.target.set(0, 0, -0.4);
+        camera.position.set(0, 0, 8.1);
+        orbitControls.target.set(0, 0, -0.35);
       } else if (APP.section === 'paper') {
         camera.position.set(0.9, 0.7, 8.4);
         orbitControls.target.set(0, 0.05, 0);
@@ -3483,28 +3610,50 @@
     }
 
     function updateGripHandSemantics(thumbMeaning) {
-      if (!cueGripRefs.thumbArrow || !cueGripRefs.curlGroup) return;
       const isThumbI = (thumbMeaning !== 'B');
       const thumbHex = isThumbI ? 0xea580c : 0x2563eb;
       const curlHex  = isThumbI ? 0x2563eb : 0xea580c;
 
-      cueGripRefs.thumbArrow.userData.mat.color.setHex(thumbHex);
-      cueGripRefs.thumbArrow.userData.mat.emissive.setHex(thumbHex);
-      cueGripRefs.curlGroup.children.forEach((arc) => {
-        arc.userData.mat.color.setHex(curlHex);
-        arc.userData.mat.emissive.setHex(curlHex);
-      });
+      if (cueGripRefs.thumbArrow && cueGripRefs.curlGroup) {
+        cueGripRefs.thumbArrow.userData.mat.color.setHex(thumbHex);
+        cueGripRefs.thumbArrow.userData.mat.emissive.setHex(thumbHex);
+        cueGripRefs.curlGroup.children.forEach((arc) => {
+          arc.userData.mat.color.setHex(curlHex);
+          arc.userData.mat.emissive.setHex(curlHex);
+        });
 
-      if (cueGripRefs.thumbLabel) handCueGripGroup.remove(cueGripRefs.thumbLabel);
-      if (cueGripRefs.curlLabel) handCueGripGroup.remove(cueGripRefs.curlLabel);
+        if (cueGripRefs.thumbLabel) handCueGripGroup.remove(cueGripRefs.thumbLabel);
+        if (cueGripRefs.curlLabel) handCueGripGroup.remove(cueGripRefs.curlLabel);
 
-      cueGripRefs.thumbLabel = makeTextSprite(isThumbI ? '👍 I 電流' : '👍 B 磁場(N)', isThumbI ? '#ea580c' : '#2563eb', '#ffffff', 0.58, 38);
-      cueGripRefs.thumbLabel.position.set(3.45, -0.18, 0.12);
-      handCueGripGroup.add(cueGripRefs.thumbLabel);
+        cueGripRefs.thumbLabel = makeTextSprite(isThumbI ? '👍 I 電流' : '👍 B 磁場(N)', isThumbI ? '#ea580c' : '#2563eb', '#ffffff', 0.58, 38);
+        cueGripRefs.thumbLabel.position.set(3.45, -0.18, 0.12);
+        handCueGripGroup.add(cueGripRefs.thumbLabel);
 
-      cueGripRefs.curlLabel = makeTextSprite(isThumbI ? 'B 磁場環繞' : 'I 線圈電流', isThumbI ? '#2563eb' : '#ea580c', '#ffffff', 0.52, 34);
-      cueGripRefs.curlLabel.position.set(0.1, 1.85, 0.62);
-      handCueGripGroup.add(cueGripRefs.curlLabel);
+        cueGripRefs.curlLabel = makeTextSprite(isThumbI ? 'B 磁場環繞' : 'I 線圈電流', isThumbI ? '#2563eb' : '#ea580c', '#ffffff', 0.52, 34);
+        cueGripRefs.curlLabel.position.set(0.1, 1.85, 0.62);
+        handCueGripGroup.add(cueGripRefs.curlLabel);
+      }
+
+      // 同步更新 2D 模式精簡握拳（單箭頭 + 空心圓環）色彩與文字
+      if (simple2DGripGroup && simple2DGripRefs.thumbArrow && simple2DGripRefs.curlGroup) {
+        simple2DGripRefs.thumbArrow.userData.mat.color.setHex(thumbHex);
+        simple2DGripRefs.thumbArrow.userData.mat.emissive.setHex(thumbHex);
+        simple2DGripRefs.curlGroup.children.forEach((arc) => {
+          arc.userData.mat.color.setHex(curlHex);
+          arc.userData.mat.emissive.setHex(curlHex);
+        });
+
+        if (simple2DGripRefs.thumbLabel) simple2DGripGroup.remove(simple2DGripRefs.thumbLabel);
+        if (simple2DGripRefs.curlLabel) simple2DGripGroup.remove(simple2DGripRefs.curlLabel);
+
+        simple2DGripRefs.thumbLabel = makeTextSprite(isThumbI ? 'I 電流' : 'B 磁場(N)', isThumbI ? '#ea580c' : '#2563eb', '#ffffff', 0.56, 38);
+        simple2DGripRefs.thumbLabel.position.set(2.42, 0, 0);
+        simple2DGripGroup.add(simple2DGripRefs.thumbLabel);
+
+        simple2DGripRefs.curlLabel = makeTextSprite(isThumbI ? 'B 磁場環繞' : 'I 線圈電流', isThumbI ? '#2563eb' : '#ea580c', '#ffffff', 0.50, 34);
+        simple2DGripRefs.curlLabel.position.set(0, 1.56, 0);
+        simple2DGripGroup.add(simple2DGripRefs.curlLabel);
+      }
 
       // 同步右側狀態燈標籤
       const dot = document.getElementById('grip-color-dot');
@@ -3697,7 +3846,8 @@
       scenarioGroup.visible = false;
       pureAxesGroup.visible = false;
       if (bg2DGroup) bg2DGroup.visible = true;
-      handRootGroup.position.set(0, 0, 0.25);
+      handRootGroup.position.set(0, 0, 0.3);
+      updateGadgetVisibility();
       if (q2 && q2.mode === 'grip') {
         updateGripHandSemantics(q2.thumbMeaning || 'I');
       }
@@ -3928,8 +4078,10 @@
         document.getElementById('sim-body').classList.toggle('hidden', APP.partyMode);
         document.getElementById('sim-collapse-icon').textContent = APP.partyMode ? '▸（展開滑桿）' : '▾';
 
-        // 2D 混合模式自動開啟 3D 手勢半透明透視，方便看清背景 2D 圖形！
-        setGhostHandMode(sec === 'bank2d');
+        // 2D 混合模式預設隱藏實體手部僅顯示精簡箭頭與圓環，不遮擋中央背景 2D 圖形！
+        showHandIn2D = false;
+        setGhostHandMode(false);
+        updateGadgetVisibility();
         if (sec === 'builtin') {
           document.getElementById('free-demo-card').classList.toggle('hidden', APP.builtinMode !== 'free');
           document.getElementById('builtin-quiz-card').classList.toggle('hidden', APP.builtinMode === 'free');
@@ -5057,8 +5209,9 @@
         hasHand = true;
         const wLms = result.worldLandmarks[0];
 
-        const rawLabel = result.handednesses?.[0]?.[0]?.categoryName || 'Left';
-        let detectedRight = (rawLabel === 'Left');
+        // MediaPipe HandLandmarker 對未鏡像的前鏡頭影像會回傳使用者實際的左右手 ('Right' / 'Left')
+        const rawLabel = (result.handednesses ?? result.handedness)?.[0]?.[0]?.categoryName || 'Right';
+        let detectedRight = (rawLabel === 'Right');
         if (APP.invertHandedness) detectedRight = !detectedRight;
         isLeft = !detectedRight;
 
