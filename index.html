@@ -1568,43 +1568,71 @@
             </p>
           </div>
 
-          <!-- 握持方式 SVG 圖解 -->
+          <!-- 👁️ 隱藏／顯示對應手型與箭頭（同步控制大屏端） -->
+          <div id="phone-remote-vis-card" class="bg-white rounded-3xl border border-[#e5e0d5] shadow-sm p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs sm:text-sm font-black text-slate-800 flex items-center gap-1.5">
+                <span>👁️</span> 大屏手與箭頭顯示控制
+              </span>
+              <span class="text-[11px] font-bold text-slate-400">同步大屏畫面</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-phone-toggle-hand" onclick="togglePhoneRemoteHand()"
+                class="py-2.5 px-3 rounded-2xl border-2 border-purple-200 bg-purple-50 text-purple-800 font-black text-xs sm:text-sm transition active:scale-[0.98]">
+                🖐️ 隱藏對應手型
+              </button>
+              <button id="btn-phone-toggle-arrows" onclick="togglePhoneRemoteArrows()"
+                class="py-2.5 px-3 rounded-2xl border-2 border-blue-200 bg-blue-50 text-blue-800 font-black text-xs sm:text-sm transition active:scale-[0.98]">
+                🏹 隱藏方向箭頭
+              </button>
+            </div>
+          </div>
+
+          <!-- 握持方式 SVG 圖解（含手機端手動隱藏手／箭頭圖示鈕） -->
           <div class="bg-white rounded-3xl border border-[#e5e0d5] shadow-sm p-4">
-            <div class="text-sm font-black text-slate-800 mb-2 flex items-center gap-1.5">
-              <span>✋</span> 當前模式握持圖示
-            </div>
-
-            <!-- 👍 握持圖解 -->
-            <div id="phone-guide-grip" class="flex items-center gap-3.5 bg-[#faf8f4] rounded-2xl p-3 border border-[#ece7dc]">
-              <svg class="w-20 h-20 shrink-0" viewBox="0 0 100 100" fill="none">
-                <rect x="28" y="20" width="44" height="68" rx="9" fill="#1e293b" />
-                <rect x="32" y="26" width="36" height="54" rx="4" fill="#e0f2fe" />
-                <path d="M50 18 L50 4 M42 11 L50 3 L58 11" stroke="#ea580c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M22 52 C14 52 14 66 26 66" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
-                <path d="M78 52 C86 52 86 66 74 66" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
-                <text x="50" y="57" text-anchor="middle" font-size="22">👍</text>
-              </svg>
-              <div class="text-xs text-slate-700 leading-relaxed font-medium">
-                <div class="font-black text-slate-900 text-sm mb-0.5">右手握手機比 👍</div>
-                充電孔朝下，螢幕面向自己，<b class="text-orange-600">大拇指順著手機頂端 (+Y)</b>，轉動手腕即同步旋轉大屏！
+            <div class="flex items-center justify-between mb-2">
+              <div class="text-sm font-black text-slate-800 flex items-center gap-1.5">
+                <span>✋</span> 當前模式握持圖示
               </div>
+              <button id="btn-phone-toggle-guide" onclick="togglePhoneLocalGuide()"
+                class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-extrabold transition">
+                🙈 隱藏圖示
+              </button>
             </div>
 
-            <!-- 👋 握持圖解 -->
-            <div id="phone-guide-palm" class="hidden flex items-center gap-3.5 bg-[#faf8f4] rounded-2xl p-3 border border-[#ece7dc]">
-              <svg class="w-20 h-20 shrink-0" viewBox="0 0 100 100" fill="none">
-                <rect x="26" y="24" width="42" height="60" rx="8" fill="#1e293b" />
-                <rect x="30" y="30" width="34" height="46" rx="4" fill="#dcfce7" />
-                <path d="M47 22 L47 6 M40 13 L47 5 L54 13" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M70 54 L92 54 M85 47 L93 54 L85 61" stroke="#ea580c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="47" cy="54" r="10" fill="#059669" fill-opacity="0.2" stroke="#059669" stroke-width="2.5"/>
-                <circle cx="47" cy="54" r="3.5" fill="#059669"/>
-              </svg>
-              <div class="text-xs text-slate-700 leading-relaxed font-medium">
-                <div class="font-black text-slate-900 text-sm mb-0.5">手機平放右手掌心 👋</div>
-                <span class="text-orange-600 font-bold">手機右側 (+X) ＝ 大拇指 I</span><br/>
-                <span class="text-blue-600 font-bold">手機頂端 (+Y) ＝ 四指 B</span><br/>
-                <span class="text-emerald-700 font-bold">螢幕法向 (+Z) ＝ 掌心 F</span>
+            <div id="phone-guide-body">
+              <!-- 👍 握持圖解 -->
+              <div id="phone-guide-grip" class="flex items-center gap-3.5 bg-[#faf8f4] rounded-2xl p-3 border border-[#ece7dc]">
+                <svg class="w-20 h-20 shrink-0" viewBox="0 0 100 100" fill="none">
+                  <rect x="28" y="20" width="44" height="68" rx="9" fill="#1e293b" />
+                  <rect x="32" y="26" width="36" height="54" rx="4" fill="#e0f2fe" />
+                  <path d="M50 18 L50 4 M42 11 L50 3 L58 11" stroke="#ea580c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M22 52 C14 52 14 66 26 66" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
+                  <path d="M78 52 C86 52 86 66 74 66" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
+                  <text x="50" y="57" text-anchor="middle" font-size="22">👍</text>
+                </svg>
+                <div class="text-xs text-slate-700 leading-relaxed font-medium">
+                  <div class="font-black text-slate-900 text-sm mb-0.5">右手握手機比 👍</div>
+                  充電孔朝下，螢幕面向自己，<b class="text-orange-600">大拇指順著手機頂端 (+Y)</b>，轉動手腕即同步旋轉大屏！
+                </div>
+              </div>
+
+              <!-- 👋 握持圖解 -->
+              <div id="phone-guide-palm" class="hidden flex items-center gap-3.5 bg-[#faf8f4] rounded-2xl p-3 border border-[#ece7dc]">
+                <svg class="w-20 h-20 shrink-0" viewBox="0 0 100 100" fill="none">
+                  <rect x="26" y="24" width="42" height="60" rx="8" fill="#1e293b" />
+                  <rect x="30" y="30" width="34" height="46" rx="4" fill="#dcfce7" />
+                  <path d="M47 22 L47 6 M40 13 L47 5 L54 13" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M70 54 L92 54 M85 47 L93 54 L85 61" stroke="#ea580c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="47" cy="54" r="10" fill="#059669" fill-opacity="0.2" stroke="#059669" stroke-width="2.5"/>
+                  <circle cx="47" cy="54" r="3.5" fill="#059669"/>
+                </svg>
+                <div class="text-xs text-slate-700 leading-relaxed font-medium">
+                  <div class="font-black text-slate-900 text-sm mb-0.5">手機平放右手掌心 👋</div>
+                  <span class="text-orange-600 font-bold">手機右側 (+X) ＝ 大拇指 I</span><br/>
+                  <span class="text-blue-600 font-bold">手機頂端 (+Y) ＝ 四指 B</span><br/>
+                  <span class="text-emerald-700 font-bold">螢幕法向 (+Z) ＝ 掌心 F</span>
+                </div>
               </div>
             </div>
           </div>
@@ -2539,6 +2567,10 @@
       leftHandWarn: true,
       invertHandedness: false,
       isLeftHandDetected: false,
+
+      // 👁️ 手與箭頭顯示控制（可由手機端遠端切換隱藏／顯示）
+      hideScreenHand: false,
+      hideScreenArrows: false,
     };
 
     // =========================================================================
@@ -3115,23 +3147,45 @@
       cueGripRefs = { thumbArrow: cueThumbArr, curlGroup: cueRingGroup, thumbLabel: null, curlLabel: null };
       handRootGroup.add(handCueGripGroup);
 
-      // ---------- 5. 2D 混合模式專用：精簡握拳（單箭頭＋空心圓環，不遮擋背景題目） ----------
+      // ---------- 5. 2D 混合模式專用：精簡握拳（半透明單箭頭＋空心圓環，不遮擋背景題目） ----------
+      const setTranslucentGroup = (obj, opacity = 0.48, order = 8) => {
+        obj.traverse((ch) => {
+          if (ch.isMesh && ch.material) {
+            ch.material.transparent = true;
+            ch.material.opacity = opacity;
+            ch.material.depthWrite = false;
+            ch.material.needsUpdate = true;
+            ch.renderOrder = order;
+          }
+        });
+      };
+
       simple2DGripGroup = new THREE.Group();
       const s2CenterDot = new THREE.Mesh(
         new THREE.SphereGeometry(0.11, 18, 16),
-        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35 })
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, transparent: true, opacity: 0.45, depthWrite: false })
       );
+      s2CenterDot.renderOrder = 7;
       simple2DGripGroup.add(s2CenterDot);
 
       const s2ThumbArr = createSolidArrow(2.15, 0xea580c, 0.08, 0.44, 0.22);
       s2ThumbArr.rotation.z = -Math.PI / 2;
       s2ThumbArr.position.set(-0.35, 0, 0);
+      setTranslucentGroup(s2ThumbArr, 0.48, 8);
       simple2DGripGroup.add(s2ThumbArr);
 
       const s2RingGroup = new THREE.Group();
       const make2DYzArc = (startTh) => {
         const g = new THREE.Group();
-        const mat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.26, emissive: 0x2563eb, emissiveIntensity: 0.24 });
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0x2563eb,
+          roughness: 0.26,
+          emissive: 0x2563eb,
+          emissiveIntensity: 0.22,
+          transparent: true,
+          opacity: 0.48,
+          depthWrite: false,
+        });
         const R = 1.08, arc = Math.PI * 0.74, segs = 28;
         const pts = [];
         for (let i = 0; i <= segs; i++) {
@@ -3139,13 +3193,16 @@
           pts.push(new THREE.Vector3(0, R * Math.cos(th), R * Math.sin(th)));
         }
         const curve = new THREE.CatmullRomCurve3(pts);
-        g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.052, 12, false), mat));
+        const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.052, 12, false), mat);
+        tube.renderOrder = 8;
+        g.add(tube);
         const endTh = startTh + arc;
         const tip = new THREE.Vector3(0, R * Math.cos(endTh), R * Math.sin(endTh));
         const tan = new THREE.Vector3(0, -Math.sin(endTh), Math.cos(endTh)).normalize();
         const cone = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.36, 18), mat);
         cone.position.copy(tip);
         cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan);
+        cone.renderOrder = 8;
         g.add(cone);
         g.userData.mat = mat;
         return g;
@@ -3155,35 +3212,42 @@
       simple2DGripRefs = { thumbArrow: s2ThumbArr, curlGroup: s2RingGroup, thumbLabel: null, curlLabel: null };
       handRootGroup.add(simple2DGripGroup);
 
-      // ---------- 6. 2D 混合模式專用：精簡開掌（三色單箭頭標示 電流 I / 磁場 B / 磁力 F） ----------
+      // ---------- 6. 2D 混合模式專用：精簡開掌（半透明三色箭頭標示 電流 I / 磁場 B / 磁力 F） ----------
       simple2DPalmGroup = new THREE.Group();
       const p2OriginDot = new THREE.Mesh(
         new THREE.SphereGeometry(0.12, 18, 16),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35 })
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, transparent: true, opacity: 0.45, depthWrite: false })
       );
+      p2OriginDot.renderOrder = 7;
       simple2DPalmGroup.add(p2OriginDot);
 
       const s2PalmI = createSolidArrow(2.05, 0xea580c, 0.085, 0.44, 0.22);
       s2PalmI.rotation.z = -Math.PI / 2;
+      setTranslucentGroup(s2PalmI, 0.50, 8);
       simple2DPalmGroup.add(s2PalmI);
       const lbl2I = makeTextSprite('I 電流', '#ea580c', '#ffffff', 0.56, 38);
       lbl2I.position.set(2.68, 0, 0);
+      lbl2I.material.opacity = 0.76;
       simple2DPalmGroup.add(lbl2I);
 
       const s2PalmB = createSolidArrow(2.05, 0x2563eb, 0.085, 0.44, 0.22);
+      setTranslucentGroup(s2PalmB, 0.50, 8);
       simple2DPalmGroup.add(s2PalmB);
       const lbl2B = makeTextSprite('B 磁場', '#2563eb', '#ffffff', 0.56, 38);
       lbl2B.position.set(0, 2.55, 0);
+      lbl2B.material.opacity = 0.76;
       simple2DPalmGroup.add(lbl2B);
 
       const s2PalmF = createSolidArrow(2.05, 0x059669, 0.09, 0.46, 0.23);
       s2PalmF.rotation.x = Math.PI / 2;
+      setTranslucentGroup(s2PalmF, 0.50, 8);
       simple2DPalmGroup.add(s2PalmF);
       const lbl2F = makeTextSprite('F 磁力', '#059669', '#ffffff', 0.56, 38);
       lbl2F.position.set(0, 0, 2.62);
+      lbl2F.material.opacity = 0.76;
       simple2DPalmGroup.add(lbl2F);
 
-      const s2OrthoMat = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.75 });
+      const s2OrthoMat = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.42 });
       const mk2DRightAngle = (p1, p2, p3) => new THREE.Line(new THREE.BufferGeometry().setFromPoints([p1, p2, p3]), s2OrthoMat);
       const s2s = 0.36;
       simple2DPalmGroup.add(
@@ -3196,12 +3260,21 @@
       scene.add(handRootGroup);
     }
 
+    function isScreenHandVisible() {
+      return APP.section === 'bank2d' ? showHandIn2D : !APP.hideScreenHand;
+    }
+
+    function isScreenArrowsVisible() {
+      return !APP.hideScreenArrows;
+    }
+
     function updateGadgetVisibility() {
       if (!gadgetWireGroup || !gadgetSolenoidGroup || !gadgetPalmGroup || !handCueGripGroup) return;
       const in2D = (APP.section === 'bank2d');
+      const showArrows = !APP.hideScreenArrows;
 
       if (handBodyMeshGroup) {
-        handBodyMeshGroup.visible = in2D ? showHandIn2D : true;
+        handBodyMeshGroup.visible = in2D ? showHandIn2D : !APP.hideScreenHand;
       }
 
       if (in2D) {
@@ -3209,20 +3282,20 @@
         gadgetSolenoidGroup.visible = false;
         gadgetPalmGroup.visible = false;
         handCueGripGroup.visible = false;
-        if (simple2DGripGroup) simple2DGripGroup.visible = (APP.activeHandMode === 'grip');
-        if (simple2DPalmGroup) simple2DPalmGroup.visible = (APP.activeHandMode === 'palm');
+        if (simple2DGripGroup) simple2DGripGroup.visible = showArrows && (APP.activeHandMode === 'grip');
+        if (simple2DPalmGroup) simple2DPalmGroup.visible = showArrows && (APP.activeHandMode === 'palm');
       } else if (APP.section === 'builtin' && APP.builtinMode === 'free') {
-        gadgetWireGroup.visible = (APP.freeRule === 'wire');
-        gadgetSolenoidGroup.visible = (APP.freeRule === 'solenoid');
-        gadgetPalmGroup.visible = (APP.freeRule === 'palm');
+        gadgetWireGroup.visible = showArrows && (APP.freeRule === 'wire');
+        gadgetSolenoidGroup.visible = showArrows && (APP.freeRule === 'solenoid');
+        gadgetPalmGroup.visible = showArrows && (APP.freeRule === 'palm');
         handCueGripGroup.visible = false;
         if (simple2DGripGroup) simple2DGripGroup.visible = false;
         if (simple2DPalmGroup) simple2DPalmGroup.visible = false;
       } else {
         gadgetWireGroup.visible = false;
         gadgetSolenoidGroup.visible = false;
-        gadgetPalmGroup.visible = (APP.activeHandMode === 'palm');
-        handCueGripGroup.visible = (APP.activeHandMode === 'grip');
+        gadgetPalmGroup.visible = showArrows && (APP.activeHandMode === 'palm');
+        handCueGripGroup.visible = showArrows && (APP.activeHandMode === 'grip');
         if (simple2DGripGroup) simple2DGripGroup.visible = false;
         if (simple2DPalmGroup) simple2DPalmGroup.visible = false;
       }
@@ -3455,11 +3528,12 @@
         showHandIn2D = !showHandIn2D;
         updateGadgetVisibility();
         setGhostHandMode(showHandIn2D);
-        showToast(showHandIn2D ? '已疊加顯示半透明 3D 右手輔助參考' : '已隱藏手型，僅顯示簡化 3D 箭頭與圓環', '👻');
+        showToast(showHandIn2D ? '已疊加顯示半透明 3D 右手輔助參考' : '已隱藏手型，僅顯示簡化半透明箭頭與圓環', '👻');
       } else {
         setGhostHandMode(!ghostHandEnabled);
         showToast(ghostHandEnabled ? '已開啟 3D 手勢半透明透視' : '已切換為實體 3D 手勢', '👻');
       }
+      sendStateToPhone();
       playClickSound(500);
     }
 
@@ -3648,10 +3722,12 @@
 
         simple2DGripRefs.thumbLabel = makeTextSprite(isThumbI ? 'I 電流' : 'B 磁場(N)', isThumbI ? '#ea580c' : '#2563eb', '#ffffff', 0.56, 38);
         simple2DGripRefs.thumbLabel.position.set(2.42, 0, 0);
+        simple2DGripRefs.thumbLabel.material.opacity = 0.76;
         simple2DGripGroup.add(simple2DGripRefs.thumbLabel);
 
         simple2DGripRefs.curlLabel = makeTextSprite(isThumbI ? 'B 磁場環繞' : 'I 線圈電流', isThumbI ? '#2563eb' : '#ea580c', '#ffffff', 0.50, 34);
         simple2DGripRefs.curlLabel.position.set(0, 1.56, 0);
+        simple2DGripRefs.curlLabel.material.opacity = 0.76;
         simple2DGripGroup.add(simple2DGripRefs.curlLabel);
       }
 
@@ -4078,8 +4154,10 @@
         document.getElementById('sim-body').classList.toggle('hidden', APP.partyMode);
         document.getElementById('sim-collapse-icon').textContent = APP.partyMode ? '▸（展開滑桿）' : '▾';
 
-        // 2D 混合模式預設隱藏實體手部僅顯示精簡箭頭與圓環，不遮擋中央背景 2D 圖形！
+        // 2D 混合模式預設隱藏實體手部僅顯示精簡半透明箭頭與圓環，不遮擋中央背景 2D 圖形！
         showHandIn2D = false;
+        APP.hideScreenHand = false;
+        APP.hideScreenArrows = false;
         setGhostHandMode(false);
         updateGadgetVisibility();
         if (sec === 'builtin') {
@@ -7029,6 +7107,8 @@
               APP.targetQuat.copy(q);
             } else if (msg.type === 'next_question') {
               if (!APP.partyMode) nextQuestion();
+            } else if (msg.type === 'overlay_vis') {
+              if (!APP.partyMode) applyPhoneVisibilityCmd(msg);
             } else if (msg.type === 'calibrated') {
               if (!APP.partyMode) {
                 showToast('手機已完成一鍵歸零校準！', '🧭');
@@ -7106,6 +7186,30 @@
       }
     }
 
+    function applyPhoneVisibilityCmd(cmd) {
+      if (!cmd || typeof cmd !== 'object') return;
+      const msgs = [];
+      if (typeof cmd.hideHand === 'boolean') {
+        if (APP.section === 'bank2d') {
+          showHandIn2D = !cmd.hideHand;
+          setGhostHandMode(showHandIn2D);
+        } else {
+          APP.hideScreenHand = cmd.hideHand;
+        }
+        msgs.push(cmd.hideHand ? '已隱藏大屏 3D 手型' : '已顯示大屏 3D 手型');
+      }
+      if (typeof cmd.hideArrows === 'boolean') {
+        APP.hideScreenArrows = cmd.hideArrows;
+        msgs.push(cmd.hideArrows ? '已隱藏大屏方向箭頭／圓環' : '已顯示大屏方向箭頭／圓環');
+      }
+      updateGadgetVisibility();
+      sendStateToPhone();
+      if (msgs.length) {
+        showToast(`📱 ${msgs.join('、')}`, '👁️');
+        playClickSound(520);
+      }
+    }
+
     function sendStateToPhone() {
       if (!APP.conn || !APP.conn.open) return;
       const data = getActiveQuestionData();
@@ -7117,6 +7221,8 @@
           prompt: data && data.is2D
             ? '2D 經典試題：請依大屏平面圖（. 穿出／× 穿入）擺出右手姿勢'
             : (data && data.isPaper ? '紙本試題模式：請依大屏圖片擺出右手姿勢' : (data && data.raw ? data.raw.prompt : '')),
+          handVisible: isScreenHandVisible(),
+          arrowsVisible: isScreenArrowsVisible(),
         });
       } catch (e) {}
     }
@@ -7372,16 +7478,75 @@
       playClickSound(500);
     }
 
+    const PHONE_VIS = {
+      handVisible: true,
+      arrowsVisible: true,
+      localGuideVisible: true,
+    };
+
+    function syncPhoneVisibilityUI() {
+      const bHand = document.getElementById('btn-phone-toggle-hand');
+      const bArr = document.getElementById('btn-phone-toggle-arrows');
+      const bGuide = document.getElementById('btn-phone-toggle-guide');
+      const guideBody = document.getElementById('phone-guide-body');
+
+      if (bHand) {
+        bHand.textContent = PHONE_VIS.handVisible ? '🖐️ 隱藏對應手型' : '🖐️ 顯示對應手型';
+        bHand.className = PHONE_VIS.handVisible
+          ? 'py-2.5 px-3 rounded-2xl border-2 border-purple-200 bg-purple-50 text-purple-800 font-black text-xs sm:text-sm transition active:scale-[0.98]'
+          : 'py-2.5 px-3 rounded-2xl border-2 border-slate-300 bg-slate-800 text-white font-black text-xs sm:text-sm transition active:scale-[0.98]';
+      }
+      if (bArr) {
+        bArr.textContent = PHONE_VIS.arrowsVisible ? '🏹 隱藏方向箭頭' : '🏹 顯示方向箭頭';
+        bArr.className = PHONE_VIS.arrowsVisible
+          ? 'py-2.5 px-3 rounded-2xl border-2 border-blue-200 bg-blue-50 text-blue-800 font-black text-xs sm:text-sm transition active:scale-[0.98]'
+          : 'py-2.5 px-3 rounded-2xl border-2 border-slate-300 bg-slate-800 text-white font-black text-xs sm:text-sm transition active:scale-[0.98]';
+      }
+      if (guideBody && bGuide) {
+        guideBody.classList.toggle('hidden', !PHONE_VIS.localGuideVisible);
+        bGuide.textContent = PHONE_VIS.localGuideVisible ? '🙈 隱藏圖示' : '👁️ 顯示圖示';
+      }
+    }
+
+    function togglePhoneRemoteHand() {
+      PHONE_VIS.handVisible = !PHONE_VIS.handVisible;
+      syncPhoneVisibilityUI();
+      if (APP.conn && APP.conn.open && !PHONE_PARTY.active) {
+        try { APP.conn.send({ type: 'overlay_vis', hideHand: !PHONE_VIS.handVisible }); } catch (e) {}
+      }
+      showToast(PHONE_VIS.handVisible ? '已顯示大屏對應 3D 手型' : '已隱藏大屏對應 3D 手型', '🖐️');
+      playClickSound(500);
+    }
+
+    function togglePhoneRemoteArrows() {
+      PHONE_VIS.arrowsVisible = !PHONE_VIS.arrowsVisible;
+      syncPhoneVisibilityUI();
+      if (APP.conn && APP.conn.open && !PHONE_PARTY.active) {
+        try { APP.conn.send({ type: 'overlay_vis', hideArrows: !PHONE_VIS.arrowsVisible }); } catch (e) {}
+      }
+      showToast(PHONE_VIS.arrowsVisible ? '已顯示大屏方向箭頭／圓環' : '已隱藏大屏方向箭頭／圓環', '🏹');
+      playClickSound(500);
+    }
+
+    function togglePhoneLocalGuide() {
+      PHONE_VIS.localGuideVisible = !PHONE_VIS.localGuideVisible;
+      syncPhoneVisibilityUI();
+      playClickSound(480);
+    }
+
     function applyPhonePartyLayout(isParty) {
       PHONE_PARTY.active = isParty;
       document.getElementById('phone-party-hud').classList.toggle('hidden', !isParty);
       document.getElementById('btn-phone-next-q').classList.toggle('hidden', isParty);
       document.getElementById('phone-tabs-bar').classList.toggle('hidden', isParty);
+      const visCard = document.getElementById('phone-remote-vis-card');
+      if (visCard) visCard.classList.toggle('hidden', isParty);
       if (isParty) {
         switchPhoneTab('sensor');
         document.getElementById('phone-party-seat-tag').textContent = PHONE_PARTY.seatNo ? `👤 ${PHONE_PARTY.seatNo}` : '👤 尚未報到';
         document.getElementById('phone-inline-seat-edit').classList.toggle('hidden', Boolean(PHONE_PARTY.seatNo));
       }
+      syncPhoneVisibilityUI();
     }
 
     function submitQuickSeatNo() {
@@ -7492,6 +7657,9 @@
               showToast('老師已重置分數，準備開始新的一局！', '🔄');
             } else if (msg.type === 'state') {
               applyPhoneModeUI(msg.mode, msg.title, msg.prompt);
+              if (typeof msg.handVisible === 'boolean') PHONE_VIS.handVisible = msg.handVisible;
+              if (typeof msg.arrowsVisible === 'boolean') PHONE_VIS.arrowsVisible = msg.arrowsVisible;
+              syncPhoneVisibilityUI();
             } else if (msg.type === 'correct') {
               onPhoneReceiveCorrect(msg.summary);
             } else if (msg.type === 'img_ack') {
@@ -8149,6 +8317,9 @@
       togglePhoneCamSnap,
       togglePhoneCamView,
       togglePhoneFallback,
+      togglePhoneLocalGuide,
+      togglePhoneRemoteArrows,
+      togglePhoneRemoteHand,
       toggleQrModal,
       toggleSettingsPopover,
       toggleSimBody,
